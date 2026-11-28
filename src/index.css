@@ -663,7 +663,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   font-size: var(--text-meta);
   letter-spacing: 0.04em;
   color: var(--text-tertiary);
-  text-transform: lowercase;
+  text-transform: none;
   white-space: nowrap;
   padding-top: 2px;
 }
@@ -906,7 +906,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   font-size: var(--text-meta);
   letter-spacing: var(--text-meta-tracking);
   color: var(--text-tertiary);
-  text-transform: uppercase;
+  text-transform: none;
 }
 .article-meta .sep { margin: 0 8px; opacity: 0.6; }
 .article-meta em {

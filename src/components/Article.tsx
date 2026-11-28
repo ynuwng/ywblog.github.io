@@ -386,6 +386,6 @@ export function Article({ post, onTagClick }: ArticleProps) {
 
 function formatDate(s: string): string {
   const d = new Date(s);
-  // mono uppercase, e.g. "APR 28, 2026"
+  // e.g. "Apr 28, 2026"
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

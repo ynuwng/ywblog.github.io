@@ -65,7 +65,7 @@ export function BlogPost({ post, onClick, onTagClick }: BlogPostProps) {
 
 function formatDate(s: string) {
   const d = new Date(s);
-  const month = d.toLocaleDateString('en-US', { month: 'short' }).toLowerCase();
+  const month = d.toLocaleDateString('en-US', { month: 'short' });
   const day = String(d.getDate()).padStart(2, '0');
   return { day, month };
 }
