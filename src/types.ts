@@ -8,4 +8,5 @@ export interface BlogPost {
   tags: string[];
   category: string;
   content?: string;
+  cover?: string;   // first image URL, list endpoint only
 }

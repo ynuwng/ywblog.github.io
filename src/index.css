@@ -368,6 +368,7 @@
   --text-primary:   #1C1C1A;
   --text-secondary: #55534E;
   --text-tertiary:  #686660;
+  --text-faint:     #9A9891;
 
   /* Borders */
   --border-faint:   rgba(28, 28, 26, 0.08);
@@ -431,6 +432,7 @@
   --text-primary:   #ECEAE3;
   --text-secondary: #A8A6A0;
   --text-tertiary:  #A09E97;
+  --text-faint:     #75736E;
 
   --border-faint:   rgba(255, 255, 255, 0.08);
   --border-default: rgba(255, 255, 255, 0.15);
@@ -654,31 +656,73 @@ body {
 }
 
 /* ---------- Post row ---------- */
-/* Each post is a card; the title link's ::after stretches over the whole
-   card so any click opens the post. Tag buttons sit above it. */
+/* The title link's ::after stretches over the whole row so any click
+   opens the post. Tag buttons sit above it. */
 .post-row {
   position: relative;
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   gap: 16px;
   align-items: baseline;
-  padding: 18px 20px;
-  margin-bottom: 12px;
-  background: var(--bg-surface);
-  border: 0.5px solid var(--border-default);
-  border-radius: 8px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  padding: 18px 0;
+  --row-ease: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.post-row:hover {
-  transform: translateY(-2px);
-  border-color: transparent;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+.post-row :is(.post-date, .post-title, .post-desc, .post-meta-row, .post-tag) {
+  transition: color var(--row-ease);
+  /* Brief hold before un-fading, so crossing the gap between year
+     sections doesn't flash every row back to full colour. */
+  transition-delay: 0.08s;
 }
-.dark .post-row:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3); }
-.post-row .post-title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+/* Hover effects only on real pointers: touch screens keep the readable
+   excerpt colour and never get stuck in the faded state. A row is "active"
+   when hovered or when keyboard focus is inside it. */
+@media (hover: hover) {
+  .post-list .post-row :is(.post-desc, .post-tag) { color: var(--text-faint); }
+  .post-list:has(.post-row:hover, .post-row :focus-visible)
+    .post-row:not(:hover):not(:has(:focus-visible))
+    :is(.post-date, .post-title, .post-desc, .post-meta-row, .post-tag) {
+    color: var(--text-faint);
+    transition-delay: 0s;
+  }
+  .post-row:is(:hover, :has(:focus-visible)) :is(.post-date, .post-title, .post-desc, .post-meta-row, .post-tag) {
+    transition-delay: 0s;
+  }
+  .post-row:is(:hover, :has(:focus-visible)) :is(.post-desc, .post-tag) { color: var(--text-secondary); }
+  .post-row:is(:hover, :has(:focus-visible)) .post-title { color: var(--text-primary); }
+}
+/* Posts with an image: thumbnail in a right-hand column on desktop, under
+   the excerpt on phones. Charts are letterboxed (contain) on the same
+   subtle panel article figures use, never cropped. */
+.post-body.has-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  grid-template-areas: "title cover" "desc cover" "meta cover";
+  grid-template-rows: auto auto 1fr;
+  column-gap: 20px;
+}
+.post-body.has-cover .post-title     { grid-area: title; }
+.post-body.has-cover .post-desc      { grid-area: desc; }
+.post-body.has-cover .post-meta-row  { grid-area: meta; }
+.post-cover {
+  grid-area: cover;
+  align-self: center;
+  width: 120px;
+  height: 80px;
+  object-fit: contain;
+  background: var(--bg-subtle);
+  border-radius: 4px;
+  transition: opacity var(--row-ease) 0.08s;
+}
+@media (hover: hover) {
+  .post-list:has(.post-row:hover, .post-row :focus-visible)
+    .post-row:not(:hover):not(:has(:focus-visible)) .post-cover {
+    opacity: 0.45;
+    transition-delay: 0s;
+  }
+}
+.post-row .post-title a::after { content: ""; position: absolute; inset: 0; }
 .post-row .post-meta-row button { position: relative; z-index: 1; }
 .post-title a { color: inherit; text-decoration: none; }
-.post-title a:hover { color: var(--accent); }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .post-row .post-date {
   font-family: var(--font-mono);
@@ -696,9 +740,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   line-height: 1.3;
   letter-spacing: -0.005em;
   text-transform: none;
-  color: var(--text-primary);
+  color: var(--text-secondary);           /* darkens to primary on hover */
   margin: 0 0 6px;
-  transition: color 0.15s ease;
 }
 .post-row .post-desc {
   font-family: var(--font-text);
@@ -707,6 +750,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   color: var(--text-secondary);
   margin: 0;
 }
+/* Tags share the excerpt's colour in every state. */
+.post-row .post-tag { color: var(--text-secondary); }
 .post-row .post-meta-row {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1154,8 +1199,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .post-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
-    padding: 16px 16px;
+    padding: 16px 0;
   }
+  .post-body.has-cover {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "desc" "cover" "meta";
+    grid-template-rows: none;
+  }
+  .post-cover { width: 100%; height: 160px; margin-top: 12px; }
   .post-row .post-title { font-size: 20px; line-height: 1.45; }
   .post-row .post-desc  { font-size: 15px; line-height: 1.65; }
 

@@ -29,7 +29,7 @@ export function YearGroupedList({ posts, onClick, onTagClick }: YearGroupedListP
   }, [posts]);
 
   return (
-    <div>
+    <div className="post-list">
       {years.map((year, yi) => (
         <section key={year} style={{ marginTop: yi === 0 ? '8px' : '36px' }}>
           <h3 className="year-head">{year}</h3>

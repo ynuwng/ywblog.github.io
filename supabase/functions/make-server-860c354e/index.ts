@@ -46,6 +46,15 @@ function toPost(row: Record<string, unknown>) {
   return { id, title, date, author, excerpt, tags, category, content, readTime: read_time };
 }
 
+// First image in the Markdown (![alt](url) or <img src>), for the list
+// thumbnail. Only site-relative or http(s) URLs are returned.
+function firstImage(content: unknown): string | undefined {
+  if (typeof content !== "string") return undefined;
+  const match = content.match(/!\[[^\]]*\]\(\s*<?([^\s)>]+)>?(?:\s+["'][^"']*["'])?\s*\)|<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/i);
+  const url = match?.[1] ?? match?.[2];
+  return url && /^(\/(?!\/)|https?:\/\/)/i.test(url) ? url : undefined;
+}
+
 if (Deno.env.get("LOG_REQUESTS") === "true") {
   app.use('*', logger(console.log));
 }
@@ -137,13 +146,18 @@ app.get("/make-server-860c354e/posts", async (c) => {
   try {
     const { data, error } = await getDB()
       .from("posts")
-      // strip content — list view should not pay for full post bodies
-      .select("id, title, date, author, excerpt, read_time, tags, category")
+      // content is read only to find the thumbnail; the response strips it
+      // so the list view doesn't pay for full post bodies
+      .select(POST_COLUMNS)
       .order("date", { ascending: false });
 
     if (error) throw error;
     c.header("Cache-Control", PUBLIC_CACHE);
-    return c.json({ success: true, posts: (data ?? []).map(toPost) });
+    const posts = (data ?? []).map((row) => {
+      const { content, ...post } = toPost(row);
+      return { ...post, cover: firstImage(content) };
+    });
+    return c.json({ success: true, posts });
   } catch (error) {
     console.log("Error fetching posts:", error);
     return c.json({ success: false, error: "Unable to fetch posts" }, 500);

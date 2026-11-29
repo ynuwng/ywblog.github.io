@@ -23,13 +23,14 @@ export function BlogPost({ post, onClick, onTagClick }: BlogPostProps) {
       onTagClick ? (
         <button
           key={`t-${tag}`}
+          className="post-tag"
           onClick={(e) => { e.stopPropagation(); onTagClick(tag); }}
-          style={{ background: 'none', border: 0, padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer' }}
+          style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer' }}
         >
           {tag}
         </button>
       ) : (
-        <span key={`t-${tag}`}>{tag}</span>
+        <span key={`t-${tag}`} className="post-tag">{tag}</span>
       )
     );
   });
@@ -46,7 +47,7 @@ export function BlogPost({ post, onClick, onTagClick }: BlogPostProps) {
       <div className="post-date">
         {month} {day}
       </div>
-      <div>
+      <div className={`post-body${post.cover ? ' has-cover' : ''}`}>
         <h2 className="post-title" lang={textLang(title)}>
           <a href={articlePath(post)} onClick={(e) => {
             if (!onClick || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -55,6 +56,9 @@ export function BlogPost({ post, onClick, onTagClick }: BlogPostProps) {
           }}>{title}</a>
         </h2>
         {excerpt && <p className="post-desc" lang={textLang(excerpt)}>{excerpt}</p>}
+        {post.cover && (
+          <img className="post-cover" src={post.cover} alt="" loading="lazy" decoding="async" width={120} height={80} />
+        )}
         {meta.length > 0 && (
           <div className="post-meta-row">{meta}</div>
         )}
