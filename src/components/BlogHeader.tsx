@@ -1,5 +1,4 @@
 import { Sun, Moon } from 'lucide-react';
-import { Mark } from './Mark';
 import { ViewType as View } from '../hooks/useRouter';
 
 interface BlogHeaderProps {
@@ -25,10 +24,9 @@ export function BlogHeader({ onNavigate, currentView, theme, onToggleTheme }: Bl
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        {/* Wordmark — signal glyph + mono uppercase signature */}
+        {/* Wordmark — the handwritten name */}
         <button onClick={() => onNavigate('home')} className="wordmark" aria-label="Go home">
-          <Mark />
-          YUAN'S BLOG
+          Yuan Wang
         </button>
 
         <div className="header-actions">

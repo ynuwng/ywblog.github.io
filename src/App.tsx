@@ -102,12 +102,7 @@ export default function App() {
       )}
 
       {currentView === 'home' ? (
-        <main className="editorial fade-in">
-          <h1 className="hero">Yuan Wang</h1>
-          <p className="hero-tagline" lang="zh-CN" style={{ fontStyle: 'normal' }}>
-            静水流深，和光同尘。
-          </p>
-
+        <main className="editorial home fade-in">
           {blogPosts.length ? <YearGroupedList posts={blogPosts} onClick={goArticle} onTagClick={goTag} /> : <p className="meta">No articles yet.</p>}
         </main>
       ) : currentView === 'about' ? (

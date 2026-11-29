@@ -23,7 +23,7 @@ export function About() {
           over breadth — when in doubt, I'd rather post one careful 3000-word
           note than five shallow ones.
         </p>
-        <p style={{ color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+        <p style={{ color: 'var(--text-secondary)' }}>
           If anything here resonates — disagreement included — I'd love to hear
           from you.
         </p>
