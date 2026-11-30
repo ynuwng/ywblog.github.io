@@ -571,7 +571,7 @@ body {
   font-family: 'Dancing Script Yuan', var(--font-text);
   font-size: 28px;
   line-height: 1;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0;
   white-space: nowrap;
   flex-shrink: 0;
@@ -689,6 +689,13 @@ body {
   }
   .post-row:is(:hover, :has(:focus-visible)) :is(.post-desc, .post-tag) { color: var(--text-secondary); }
   .post-row:is(:hover, :has(:focus-visible)) .post-title { color: var(--text-primary); }
+  /* Frosted-glass blur on the rows not being pointed at. */
+  .post-list .post-row { transition: filter var(--row-ease) 0.08s; }
+  .post-list:has(.post-row:hover, .post-row :focus-visible)
+    .post-row:not(:hover):not(:has(:focus-visible)) {
+    filter: blur(2px);
+    transition-delay: 0s;
+  }
 }
 /* Posts with an image: thumbnail in a right-hand column on desktop, under
    the excerpt on phones. Charts are letterboxed (contain) on the same
