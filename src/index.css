@@ -284,73 +284,24 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Dancing Script Yuan';
-  src: url('/fonts/dancing-script-latin-700.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/lato-latin-400-normal.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/lato-latin-400-italic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Lato';
-  src: url('/fonts/lato-latin-700-normal.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/jetbrains-mono-latin-400-italic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 /* ---------- Tokens ---------- */
 :root {
-  /* Web fonts: Lato for reading text, JetBrains Mono for code, Dancing
-     Script for the hero name. Lato has no CJK glyphs, so Chinese falls back
-     to system sans. Mono (system) carries all metadata. */
-  --font-cjk:     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
-                  'Noto Sans CJK SC', 'Source Han Sans SC', sans-serif;
-  --font-text:    'Lato', var(--font-cjk);
+  /* System font stacks: SF Pro / PingFang on Apple, Segoe UI / YaHei on
+     Windows, Noto on Linux & Android. Dancing Script (header name) is the
+     only web font. Mono (system) carries code and all metadata. */
+  --font-text:    -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                  'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+                  'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
   --font-heading: var(--font-text);
   --font-sans:    -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif;
-  --font-mono:  ui-monospace, 'SF Mono', Menlo, Monaco,
-                Consolas, monospace;
-  --font-code:  'JetBrains Mono', var(--font-mono);
+  --font-mono:  ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco,
+                Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-code:  var(--font-mono);
 
-  /* Surfaces — clean white reading canvas. */
-  --bg-page:    #FFFFFF;
-  --bg-surface: #FFFFFF;
-  --bg-subtle:  #F6F6F6;
+  /* Surfaces — Paper canvas, Stone-tinted panels. */
+  --bg-page:    #F8F7F3;   /* paper-50, lightened */
+  --bg-surface: #F8F7F3;
+  --bg-subtle:  #EEECE6;   /* stone tint, one step below the page */
   color-scheme: light;
   --code-comment: #686868;
   --code-keyword: #C42B35;
@@ -365,18 +316,18 @@
   --code-text: #24292F;
 
   /* Text — warm ink, never pure black */
-  --text-primary:   #1C1C1A;
-  --text-secondary: #55534E;
-  --text-tertiary:  #686660;
-  --text-faint:     #9A9891;
+  --text-primary:   #1F1E1C;   /* graphite-900 */
+  --text-secondary: #4D5156;
+  --text-tertiary:  #676C72;   /* slate-600, nudged darker for AA on paper */
+  --text-faint:     #9A9EA3;
 
   /* Borders */
-  --border-faint:   rgba(28, 28, 26, 0.08);
-  --border-default: rgba(28, 28, 26, 0.15);
+  --border-faint:   rgba(31, 30, 28, 0.08);
+  --border-default: rgba(31, 30, 28, 0.15);
 
-  /* Single accent — Jane Street bright blue */
-  --accent:      #069AFF;
-  --accent-soft: #E1F2FF;
+  /* Single accent — blue */
+  --accent:      #0969DA;
+  --accent-soft: #DDEAF8;
 
   /* Error state */
   --c-test:  #D85A30;
@@ -396,7 +347,7 @@
      shared with the global body text and the homepage hero. */
   --text-article-h1:        34px;
   --text-article-body:      17px;
-  --text-article-body-line: 1.72;
+  --text-article-body-line: 1.6;    /* English; CJK gets 1.75 via :lang */
   --text-article-p-gap:     24px;
   --text-article-img-gap:   28px;
   --text-meta:        12px;
@@ -413,9 +364,9 @@
 
 /* Dark — mirror, not invert */
 .dark {
-  --bg-page:    #1A1A1A;
-  --bg-surface: #232323;
-  --bg-subtle:  #252525;
+  --bg-page:    #1F1E1C;   /* graphite-900 */
+  --bg-surface: #272624;
+  --bg-subtle:  #2A2926;
   color-scheme: dark;
   --code-comment: #A3A3A3;
   --code-keyword: #D6A0E5;
@@ -429,7 +380,7 @@
   --code-type: #E2BC7C;
   --code-text: var(--text-primary);
 
-  --text-primary:   #ECEAE3;
+  --text-primary:   #F2F1EC;   /* paper-50 */
   --text-secondary: #A8A6A0;
   --text-tertiary:  #A09E97;
   --text-faint:     #75736E;
@@ -437,8 +388,8 @@
   --border-faint:   rgba(255, 255, 255, 0.08);
   --border-default: rgba(255, 255, 255, 0.15);
 
-  --accent:      #4FB1FF;
-  --accent-soft: #0A2B45;
+  --accent:      #58A6FF;   /* #0969DA lifted for dark ground */
+  --accent-soft: #10273F;
 
   --c-test:  #E88C68;
 
@@ -484,8 +435,12 @@ body {
 .post-row .post-desc:lang(zh-CN),
 .prose p:lang(zh-CN),
 .prose li:lang(zh-CN) {
-  line-height: 1.72;
+  line-height: 1.75;
 }
+
+/* Tabular figures so numbers line up in table columns. Metadata is
+   already set in mono, which is fixed-width by nature. */
+table { font-variant-numeric: tabular-nums; }
 
 .prose em:lang(zh-CN) {
   font-style: normal;
@@ -506,17 +461,17 @@ body {
 }
 .editorial.home { padding-top: 56px; }
 
-/* Article — centered 780px text column. Articles with sidenotes get the
+/* Article — centered 720px text column (~70ch at 17px). Articles with sidenotes get the
    Tufte layout: a 260px right margin holds the notes. Below 1120px the
    margin folds away and sidenotes drop inline under their paragraph. */
 .article-page {
-  max-width: calc(780px + 2 * 24px);
+  max-width: calc(720px + 2 * 24px);
   margin: 0 auto;
   padding: 40px 24px 80px;
 }
-.article-page > article { max-width: 780px; }
+.article-page > article { max-width: 720px; }
 @media (min-width: 1120px) {
-  .article-page.has-sidenotes { max-width: calc(780px + 32px + 260px + 2 * 24px); }
+  .article-page.has-sidenotes { max-width: calc(720px + 32px + 260px + 2 * 24px); }
 }
 
 /* ---------- Hairline ---------- */
@@ -677,7 +632,6 @@ body {
    excerpt colour and never get stuck in the faded state. A row is "active"
    when hovered or when keyboard focus is inside it. */
 @media (hover: hover) {
-  .post-list .post-row :is(.post-desc, .post-tag) { color: var(--text-faint); }
   .post-list:has(.post-row:hover, .post-row :focus-visible)
     .post-row:not(:hover):not(:has(:focus-visible))
     :is(.post-date, .post-title, .post-desc, .post-meta-row, .post-tag) {
@@ -687,8 +641,6 @@ body {
   .post-row:is(:hover, :has(:focus-visible)) :is(.post-date, .post-title, .post-desc, .post-meta-row, .post-tag) {
     transition-delay: 0s;
   }
-  .post-row:is(:hover, :has(:focus-visible)) :is(.post-desc, .post-tag) { color: var(--text-secondary); }
-  .post-row:is(:hover, :has(:focus-visible)) .post-title { color: var(--text-primary); }
   /* Frosted-glass blur on the rows not being pointed at. */
   .post-list .post-row { transition: filter var(--row-ease) 0.08s; }
   .post-list:has(.post-row:hover, .post-row :focus-visible)
@@ -747,18 +699,18 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   line-height: 1.3;
   letter-spacing: -0.005em;
   text-transform: none;
-  color: var(--text-secondary);           /* darkens to primary on hover */
+  color: var(--text-primary);             /* graphite */
   margin: 0 0 6px;
 }
 .post-row .post-desc {
   font-family: var(--font-text);
   font-size: var(--text-small);            /* 15px */
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: var(--text-tertiary);            /* slate */
   margin: 0;
 }
 /* Tags share the excerpt's colour in every state. */
-.post-row .post-tag { color: var(--text-secondary); }
+.post-row .post-tag { color: var(--text-tertiary); }
 .post-row .post-meta-row {
   font-family: var(--font-mono);
   font-size: 12px;
