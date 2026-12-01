@@ -47,7 +47,7 @@ export function BlogPost({ post, onClick, onTagClick }: BlogPostProps) {
       <div className="post-date">
         {month} {day}
       </div>
-      <div className={`post-body${post.cover ? ' has-cover' : ''}`}>
+      <div className="post-body">
         <h2 className="post-title" lang={textLang(title)}>
           <a href={articlePath(post)} onClick={(e) => {
             if (!onClick || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -56,9 +56,6 @@ export function BlogPost({ post, onClick, onTagClick }: BlogPostProps) {
           }}>{title}</a>
         </h2>
         {excerpt && <p className="post-desc" lang={textLang(excerpt)}>{excerpt}</p>}
-        {post.cover && (
-          <img className="post-cover" src={post.cover} alt="" loading="lazy" decoding="async" width={120} height={80} />
-        )}
         {meta.length > 0 && (
           <div className="post-meta-row">{meta}</div>
         )}

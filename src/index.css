@@ -552,7 +552,7 @@ table { font-variant-numeric: tabular-nums; }
   font-size: 15px;
   font-weight: 400;
   letter-spacing: 0.04em;
-  text-transform: lowercase;
+  text-transform: none;
   color: var(--text-secondary);
   background: none; border: 0; padding: 4px 0; cursor: pointer;
   transition: color 0.15s ease;
@@ -639,43 +639,6 @@ table { font-variant-numeric: tabular-nums; }
     transition-delay: 0s;
   }
   .post-row:is(:hover, :has(:focus-visible)) :is(.post-date, .post-title, .post-desc, .post-meta-row, .post-tag) {
-    transition-delay: 0s;
-  }
-  /* Frosted-glass blur on the rows not being pointed at. */
-  .post-list .post-row { transition: filter var(--row-ease) 0.08s; }
-  .post-list:has(.post-row:hover, .post-row :focus-visible)
-    .post-row:not(:hover):not(:has(:focus-visible)) {
-    filter: blur(2px);
-    transition-delay: 0s;
-  }
-}
-/* Posts with an image: thumbnail in a right-hand column on desktop, under
-   the excerpt on phones. Charts are letterboxed (contain) on the same
-   subtle panel article figures use, never cropped. */
-.post-body.has-cover {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px;
-  grid-template-areas: "title cover" "desc cover" "meta cover";
-  grid-template-rows: auto auto 1fr;
-  column-gap: 20px;
-}
-.post-body.has-cover .post-title     { grid-area: title; }
-.post-body.has-cover .post-desc      { grid-area: desc; }
-.post-body.has-cover .post-meta-row  { grid-area: meta; }
-.post-cover {
-  grid-area: cover;
-  align-self: center;
-  width: 120px;
-  height: 80px;
-  object-fit: contain;
-  background: var(--bg-subtle);
-  border-radius: 4px;
-  transition: opacity var(--row-ease) 0.08s;
-}
-@media (hover: hover) {
-  .post-list:has(.post-row:hover, .post-row :focus-visible)
-    .post-row:not(:hover):not(:has(:focus-visible)) .post-cover {
-    opacity: 0.45;
     transition-delay: 0s;
   }
 }
@@ -1160,12 +1123,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
     gap: 6px;
     padding: 16px 0;
   }
-  .post-body.has-cover {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "desc" "cover" "meta";
-    grid-template-rows: none;
-  }
-  .post-cover { width: 100%; height: 160px; margin-top: 12px; }
   .post-row .post-title { font-size: 20px; line-height: 1.45; }
   .post-row .post-desc  { font-size: 15px; line-height: 1.65; }
 
