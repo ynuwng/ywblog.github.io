@@ -474,11 +474,13 @@
 .prose p:lang(zh-CN),
 .prose li:lang(zh-CN) { line-height: 1.5; }
 .prose p { margin: 1rem 0; hanging-punctuation: allow-end; }
-/* Chinese text is set flush on both sides, as in print: ragged-right lines
-   leave a gap of up to a character at the end of each line. English stays
-   left-aligned, where justification opens rivers between words. */
+/* Chinese body text is left-aligned (not justified: on narrow screens
+   justification visibly loosens the characters). It wraps greedily, filling
+   each line as far as it goes: text-wrap: pretty (set on :lang(zh-CN) in
+   base.css) would shorten lines to balance the last ones and leave more
+   space at line ends. */
 .prose p:lang(zh-CN),
-.prose li:lang(zh-CN) { text-align: justify; }
+.prose li:lang(zh-CN) { text-wrap: wrap; }
 .prose > p:first-child { margin-top: 0; }
 
 /* Headings */
