@@ -48,7 +48,7 @@ export function formatMixedChildren(children: React.ReactNode): React.ReactNode 
   if (typeof children === 'string') return formatMixedText(children);
   if (typeof children === 'number') return children;
   if (Array.isArray(children)) return children.map(formatMixedChildren);
-  if (!React.isValidElement<{ children?: React.ReactNode }>(children)) return children;
+  if (!React.isValidElement<{ children?: React.ReactNode; className?: string | string[] }>(children)) return children;
 
   if (typeof children.type === 'string' && skipChildTags.has(children.type)) {
     return children;

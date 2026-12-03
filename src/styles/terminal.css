@@ -1,0 +1,283 @@
+/* Terminal pages (Writing, tag pages, About, 404): page frame over the moving
+   background, the terminal window, its listing, and shell lines used on
+   article pages. */
+
+/* =====================================================================
+   About — moving light-field background (AuroraBackground.tsx) behind a
+   frosted card. The gradient below is the still fallback shown before the
+   first WebGL frame and when WebGL is unavailable.
+   ===================================================================== */
+/* While About is open (<html class="term-view">, set by Terminal.tsx on Writing and About) the moving
+   background covers the whole window: the canvas is fixed to the viewport,
+   page and body go transparent, and the header and footer float over it.
+   The gradients on <html> are the still fallback, shown before the first
+   WebGL frame and when WebGL is unavailable. */
+html.term-view {
+  background:
+    radial-gradient(40% 45% at 25% 60%, rgba(196, 140, 245, 0.85), transparent 70%),
+    radial-gradient(35% 40% at 70% 25%, rgba(168, 240, 236, 0.9), transparent 70%),
+    radial-gradient(30% 35% at 85% 80%, rgba(232, 200, 245, 0.9), transparent 70%),
+    linear-gradient(135deg, #5AAAF5, #6E8CF5 55%, #3EE0F5);
+  background-attachment: fixed;
+}
+html.dark.term-view {
+  background:
+    radial-gradient(40% 45% at 25% 60%, rgba(122, 61, 224, 0.8), transparent 70%),
+    radial-gradient(35% 40% at 70% 25%, rgba(10, 158, 214, 0.75), transparent 70%),
+    radial-gradient(30% 35% at 85% 80%, rgba(199, 46, 199, 0.6), transparent 70%),
+    linear-gradient(135deg, #0B1238, #12205A 55%, #0A0E2A);
+  background-attachment: fixed;
+}
+html.term-view body { background: transparent; }
+/* The page itself does not scroll on About: header, terminal and footer fill
+   exactly one window and only the terminal body scrolls. */
+html.term-view, html.term-view body { height: 100%; overflow: hidden; }
+html.term-view #root { height: 100%; }
+html.term-view #root > div { display: flex; flex-direction: column; height: 100svh; }
+html.term-view .site-header, html.term-view .site-footer { flex: none; }
+html.term-view .site-header,
+html.term-view .site-footer {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+html.dark.term-view .site-header,
+html.dark.term-view .site-footer { border-color: rgba(255, 255, 255, 0.10); }
+
+.term-page {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 0;                 /* lets the terminal shrink and scroll inside */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+.term-page + .site-footer { margin-top: 0; }
+
+.about-aurora {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.about-aurora.is-ready { opacity: 1; }
+
+/* ---------- About terminal ----------
+   The About content is a shell session in a terminal window, set in the
+   self-hosted JetBrains Mono Nerd Font subset declared here (Latin, box
+   drawing and the few Nerd glyphs used; OFL, see
+   public/fonts/OFL-JetBrainsMono.txt). The same font (--font-nerd) also sets
+   the header nav and the footer. The window stays dark in both themes, in
+   classic terminal green. */
+@font-face {
+  font-family: 'JetBrainsMono NF Yuan';
+  src: url('/fonts/jetbrains-mono-nerd-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrainsMono NF Yuan';
+  src: url('/fonts/jetbrains-mono-nerd-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.term {
+  --font-term:  var(--font-nerd);
+  --term-green: #4AF626;          /* prompt, commands, cursor */
+  --term-out:   #B4F5AC;          /* command output */
+  --term-dim:   #5C9C55;
+  --term-seg2:  #17451A;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 780px;
+  max-height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--font-term);
+  background: rgba(8, 13, 10, 0.86);
+  border: 1px solid rgba(74, 246, 38, 0.16);
+  box-shadow: 0 24px 70px rgba(10, 10, 40, 0.35), 0 0 48px rgba(74, 246, 38, 0.08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+.term-bar {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  background: rgba(32, 36, 34, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.term-dots { display: inline-flex; gap: 8px; position: relative; z-index: 1; }
+.term-dots i { width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; }
+.term-dots i:nth-child(2) { background: #FEBC2E; }
+.term-dots i:nth-child(3) { background: #28C840; }
+.term-title {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px;
+  color: #9AA39D;
+  letter-spacing: 0.02em;
+}
+.term-icon { font-family: var(--font-term); }
+.term-title .term-icon { margin-right: 6px; }
+
+.term-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;          /* never show a scrollbar */
+  padding: 20px 24px 26px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--term-out);
+  text-shadow: 0 0 6px rgba(74, 246, 38, 0.28);
+  cursor: default;
+}
+.term-body::-webkit-scrollbar { display: none; }
+.term-body.is-printing { overflow-y: hidden; }   /* the reader scrolls once printing is done */
+.term-body:focus-visible { outline: 1px solid rgba(74, 246, 38, 0.5); outline-offset: -4px; }
+.term::after {                    /* faint CRT scanlines over the body, fixed while it scrolls */
+  content: "";
+  position: absolute; inset: 38px 0 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+  opacity: 0.35;
+}
+.term-step + .term-step, .term-step + .term-line { margin-top: 14px; }
+.term .is-pending { visibility: hidden; }
+.term-line { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+/* Powerline-style prompt. The arrow ends are cut with clip-path so they are
+   exactly as tall as the segments; the second segment tucks under the first
+   segment's point, and the prompt ends in a single clean point. */
+.term-prompt { display: inline-flex; align-items: stretch; margin-right: 12px; text-shadow: none; --tip: 8px; }
+.term-prompt .seg {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 calc(var(--tip) + 8px) 0 9px;
+  line-height: 1.6; font-weight: 700; font-size: 13px;
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+.term-prompt .seg-user { position: relative; z-index: 1; background: var(--term-green); color: #05230A; border-radius: 4px 0 0 4px; }
+.term-prompt .seg-dir  { margin-left: calc(-1 * var(--tip)); padding-left: calc(var(--tip) + 8px); background: var(--term-seg2); color: var(--term-green); }
+.term-cmd { color: var(--term-green); font-weight: 700; white-space: pre-wrap; }
+.term-cursor {
+  display: inline-block;
+  width: 0.6em; height: 1.15em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--term-green);
+  box-shadow: 0 0 8px rgba(74, 246, 38, 0.6);
+}
+.term-cursor.is-blinking { animation: term-blink 1.05s steps(1) infinite; }
+@keyframes term-blink { 50% { opacity: 0; } }
+
+.term-out { margin-top: 6px; }
+.term-out p { margin: 0 0 0.85em; max-width: 72ch; }
+.term-out p:last-child { margin-bottom: 0; }
+.term-name { font-size: 1.5em; font-weight: 700; color: var(--term-green); letter-spacing: 0.02em; }
+.term-ls { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 28px; }
+.term-ls .term-icon { color: var(--term-green); }
+.term-links { list-style: none; margin: 10px 0 0; padding: 0; }
+.term-links li { display: flex; align-items: baseline; gap: 10px; }
+.term-links .term-icon { width: 1.2em; flex: none; color: var(--term-green); text-align: center; }
+.term-links .term-svg svg { display: inline-block; vertical-align: -1px; }
+.term-links .term-key { min-width: 6ch; color: var(--term-dim); }
+.term-links a {
+  color: var(--term-green);
+  text-decoration: underline;
+  text-decoration-color: rgba(74, 246, 38, 0.4);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.term-links a:hover { text-decoration-color: var(--term-green); background: rgba(74, 246, 38, 0.12); }
+.term-links a:focus-visible { outline: 2px solid var(--term-green); outline-offset: 2px; }
+
+/* Writing: `ls -lt` listing of posts, grouped by year. */
+.term-dim { color: var(--term-dim); }
+.term-posts > .term-dim { margin: 0 0 6px; }
+.term-year + .term-year { margin-top: 14px; }
+.term-year-head { font-size: inherit; font-weight: 400; color: var(--term-dim); margin: 6px 0 8px; }
+.term-year ol { list-style: none; margin: 0; padding: 0; }
+.term-post { display: grid; grid-template-columns: 7ch minmax(0, 1fr); gap: 0 14px; }
+.term-post + .term-post { margin-top: 14px; }
+.term-post-date { color: var(--term-dim); white-space: nowrap; }
+.term-post-title {
+  color: var(--term-green);
+  font-weight: 700;
+  text-decoration: none;
+}
+.term-post-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.term-post-title:focus-visible, .term-tag:focus-visible { outline: 2px solid var(--term-green); outline-offset: 2px; }
+.term-post-desc { margin: 2px 0 0 !important; max-width: 72ch; }
+.term-post-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 0 !important; }
+.term-tag {
+  background: none; border: 0; padding: 0;
+  font: inherit; color: var(--term-dim); cursor: pointer;
+  text-shadow: inherit;
+}
+.term-tag:hover { color: var(--term-green); }
+.term-tag.is-active { color: var(--term-green); font-weight: 700; }
+
+/* 404: the failing command's error, then `ls ~` with links back. */
+.term-error { color: #FF7B72; text-shadow: 0 0 6px rgba(255, 123, 114, 0.3); }
+.term-ls-links a { color: var(--term-green); text-decoration: underline; text-decoration-color: rgba(74, 246, 38, 0.4); text-underline-offset: 3px; }
+.term-ls-links a:hover { text-decoration-color: var(--term-green); }
+
+/* ---------- Shell lines on editorial pages ----------
+   The terminal's powerline prompt outside the terminal (article `cat` line,
+   `cd ..` link, loading state), recoloured to the page's own ink. */
+.cmd-line {
+  --term-green: var(--text-primary);
+  --term-seg2:  var(--bg-subtle);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 4px;
+  font-family: var(--font-nerd);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.cmd-line .term-prompt { margin-right: 10px; }
+.cmd-line .term-prompt .seg { font-size: 12px; }
+.cmd-line .term-prompt .seg-user { color: var(--bg-page); }
+.cmd-line .cmd-text { color: var(--text-primary); font-weight: 700; }
+.cmd-line .term-cursor { background: currentColor; box-shadow: none; color: var(--text-primary); margin-left: 6px; }
+.article-cmd { display: flex; margin: 0 0 18px; }
+.article-page > .article-cmd { margin-top: 8px; }
+.article-back { display: inline-flex; margin-top: 28px; text-decoration: none; }
+.article-back:hover .cmd-text { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .term-cursor.is-blinking { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .term-page { padding: 16px 12px; }
+  .term { border-radius: 10px; }
+  .term-body { padding: 16px 14px 22px; font-size: 13px; }
+  .term-ls { flex-direction: column; }
+  .term-prompt { --tip: 7px; }
+  .term-prompt .seg { font-size: 12px; padding-left: 7px; }
+  .term-prompt .seg-dir { padding-left: calc(var(--tip) + 6px); }
+  .term-name { font-size: 1.35em; }
+  .term-post { grid-template-columns: minmax(0, 1fr); }
+  .term-post-date { font-size: 0.92em; }
+}

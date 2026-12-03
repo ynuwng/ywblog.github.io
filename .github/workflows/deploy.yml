@@ -37,6 +37,12 @@ jobs:
       - name: Verify security boundaries
         run: npm run test:security
 
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
       - name: Build
         run: npm run build
 

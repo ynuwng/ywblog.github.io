@@ -26,7 +26,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <main className="editorial" style={{ paddingTop: '6rem', textAlign: 'center' }}>
+    <main className="article-page" style={{ paddingTop: '6rem', textAlign: 'center' }}>
       <form
         onSubmit={handleSubmit}
         style={{ display: 'inline-flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}

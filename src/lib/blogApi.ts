@@ -7,8 +7,10 @@ const API_BASE = `https://${projectId}.supabase.co/functions/v1/make-server-860c
 
 let contentRevision = 0;
 
+// `error` is declared on both branches so callers can read it without
+// narrowing (the project compiles without strictNullChecks).
 type ApiResponse<T> =
-  | ({ success: true } & T)
+  | ({ success: true; error?: undefined } & T)
   | { success: false; error?: string };
 
 function authHeaders(admin = false): HeadersInit {

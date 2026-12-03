@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import { Light as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { atomOneLight } from 'react-syntax-highlighter/dist/esm/styles/hljs';
@@ -41,7 +42,7 @@ const syntaxColors: Record<string, string> = {
 };
 
 const editorialTheme = {
-  ...Object.fromEntries(Object.entries(atomOneLight).map(([selector, rules]) => [
+  ...Object.fromEntries(Object.entries(atomOneLight as Record<string, CSSProperties>).map(([selector, rules]) => [
     selector,
     { ...rules, ...(rules.color ? { color: syntaxColors[rules.color] ?? 'var(--text-primary)' } : {}) },
   ])),

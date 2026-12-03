@@ -19,16 +19,20 @@
     "@vitejs/plugin-react-swc": "^3.10.2",
     "esbuild": "0.25.12",
     "hono": "4.13.18",
+    "jsdom": "^26.1.0",
     "lightningcss": "^1.23.0",
     "terser": "^5.51.4",
     "vite": "6.4.5",
-    "vite-plugin-compression": "^0.5.1"
+    "vite-plugin-compression": "^0.5.1",
+    "vitest": "^4.1.12"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "bundle:report": "node scripts/bundle-report.mjs",
-    "test:security": "node --test scripts/security.test.mjs"
+    "test:security": "node --test scripts/security.test.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
   },
   "overrides": {
     "katex": "$katex"

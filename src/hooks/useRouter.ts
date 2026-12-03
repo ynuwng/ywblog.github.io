@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 
-export type ViewType = 'home' | 'about' | 'article' | 'tagged' | 'admin';
+export type ViewType = 'home' | 'about' | 'article' | 'tagged' | 'admin' | 'notfound';
 
-// Retired routes (/archives, /categories, /tags, /category/*) fall through to home.
-function parsePath(): { view: ViewType; articleId?: string; tag?: string } {
+// Retired routes (/archives, /categories, /tags, /category/*) fall through to
+// home; any other unknown path is 'notfound' (a terminal 404).
+const RETIRED = new Set(['archives', 'categories', 'tags', 'category']);
+
+export function parsePath(): { view: ViewType; articleId?: string; tag?: string } {
   const parts = window.location.pathname
     .replace(/^\/+|\/+$/g, '')
     .split('/')
@@ -14,7 +17,8 @@ function parsePath(): { view: ViewType; articleId?: string; tag?: string } {
   if (parts[0] === 'tag'     && parts[1])    return { view: 'tagged',   tag:       decodeURIComponent(parts[1]) };
   if (parts[0] === 'about')                  return { view: 'about' };
   if (import.meta.env.DEV && parts[0] === 'admin') return { view: 'admin' };
-  return { view: 'home' };
+  if (RETIRED.has(parts[0]))                 return { view: 'home' };
+  return { view: 'notfound' };
 }
 
 function pushPath(path: string) {
@@ -49,12 +53,18 @@ export function useRouter() {
     if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [syncFromLocation]);
 
+  // Stable callbacks, so pages that build terminal steps from them don't
+  // rebuild those steps on every render.
+  const navigate  = useCallback((view: ViewType) => go(view === 'home' ? '/' : `/${view}`), [go]);
+  const goArticle = useCallback((id: string) => go(`/article/${encodeURIComponent(id)}`, true), [go]);
+  const goTag     = useCallback((tag: string) => go(`/tag/${encodeURIComponent(tag)}`), [go]);
+
   return {
     currentView,
     selectedArticle,
     selectedTag,
-    navigate:     (view: ViewType) => go(view === 'home' ? '/' : `/${view}`),
-    goArticle:    (id: string)     => go(`/article/${encodeURIComponent(id)}`, true),
-    goTag:        (tag: string)    => go(`/tag/${encodeURIComponent(tag)}`),
+    navigate,
+    goArticle,
+    goTag,
   };
 }

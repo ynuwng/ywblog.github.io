@@ -1,35 +1,46 @@
-import { YearGroupedList } from './YearGroupedList';
+import { useMemo } from 'react';
 import { BlogPost } from '../types';
+import { Terminal, type TerminalStep } from './Terminal';
+import { PostListing } from './PostListing';
 
 interface TaggedArticlesProps {
   tag: string;
   posts: BlogPost[];
+  loading: boolean;
   onArticleClick: (articleId: string) => void;
+  onTagClick: (tag: string) => void;
 }
 
-export function TaggedArticles({ tag, posts, onArticleClick }: TaggedArticlesProps) {
-  const filtered = posts.filter((p) => p.tags.includes(tag));
+/** Tag page: the Writing listing filtered by one tag, as `ls -ltr | grep "#tag"`. */
+export function TaggedArticles({ tag, posts, loading, onArticleClick, onTagClick }: TaggedArticlesProps) {
+  const steps = useMemo<TerminalStep[]>(() => {
+    const filtered = posts.filter(p => p.tags?.includes(tag));
+    return [
+      { cmd: 'cd writing' },
+      {
+        cmd: `ls -ltr | grep "#${tag}"`,
+        dir: '~/writing',
+        out: (
+          <PostListing
+            posts={filtered}
+            onArticle={onArticleClick}
+            onTag={onTagClick}
+            activeTag={tag}
+            empty={`(no posts tagged #${tag})`}
+          />
+        ),
+      },
+    ];
+  }, [tag, posts, onArticleClick, onTagClick]);
 
   return (
-    <main className="editorial fade-in">
-      <h2 className="rail-label">Tag</h2>
-      <h1
-        className="hero"
-        style={{ fontSize: '24px', marginBottom: '4px' }}
-      >
-        {tag}
-      </h1>
-      <p className="hero-tagline" style={{ fontSize: '13px', marginBottom: '32px' }}>
-        {filtered.length} {filtered.length === 1 ? 'article' : 'articles'} tagged <em>{tag}</em>.
-      </p>
-
-      {filtered.length > 0 ? (
-        <YearGroupedList posts={filtered} onClick={onArticleClick} />
-      ) : (
-        <p className="meta" style={{ textAlign: 'center', padding: '32px 0' }}>
-          No articles with this tag.
-        </p>
-      )}
-    </main>
+    <Terminal
+      key={tag}   // a new tag replays the session
+      title="yuan@blog: ~/writing — zsh"
+      heading={`Posts tagged ${tag}`}
+      steps={steps}
+      finalDir="~/writing"
+      ready={!loading}
+    />
   );
 }

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AuroraBackground } from './AuroraBackground';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useTypedSession } from '../hooks/useTypedSession';
 
 // Nerd Font glyphs (self-hosted subset in public/fonts/; adding one means
 // re-subsetting the font).
@@ -35,17 +35,14 @@ type TerminalProps = {
   onDone?: () => void;
 };
 
-const TYPE_MS = 38;        // per character
-const AFTER_CMD_MS = 260;  // "enter" → first output line
-const OUT_LINE_MS = 70;    // output prints one line at a time
-const AFTER_OUT_MS = 380;  // output → next prompt
 const SCROLL_TICK_MS = 60; // auto-scroll moves one line per tick
 
-function reducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+// The WebGL background is its own chunk, loaded after the terminal has
+// rendered; until it arrives the CSS gradient on html.term-view shows.
+const AuroraBackground = lazy(() => import('./AuroraBackground').then(m => ({ default: m.AuroraBackground })));
 
-function Prompt({ dir = '~' }: { dir?: string }) {
+/** Powerline prompt: user segment, then the working directory. */
+export function Prompt({ dir = '~' }: { dir?: string }) {
   return (
     <span className="term-prompt" aria-hidden="true">
       <span className="seg seg-user">{ICON.user} yuan@blog</span>
@@ -53,12 +50,6 @@ function Prompt({ dir = '~' }: { dir?: string }) {
     </span>
   );
 }
-
-// Progress through the session: step index i, characters of its command typed
-// n, and output lines printed k (-1 = output not started). h and lines are the
-// output's height and line count, measured when it starts printing.
-type Pos = { i: number; n: number; k: number; h: number; lines: number };
-const START: Pos = { i: 0, n: 0, k: -1, h: 0, lines: 0 };
 
 /**
  * A page that is a terminal window over the moving background: the page is
@@ -76,11 +67,6 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
     return () => root.classList.remove('term-view');
   }, []);
 
-  const finished: Pos = { ...START, i: steps.length };
-  const animated = useRef(animate && !reducedMotion());   // no animation: no auto-scroll either
-  const [pos, setPos] = useState<Pos>(() => (animated.current ? START : finished));
-  const done = pos.i >= steps.length;
-
   const bodyRef = useRef<HTMLDivElement>(null);
   const outRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lineHeight = () => {
@@ -88,45 +74,20 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
     return body ? parseFloat(getComputedStyle(body).lineHeight) || 24 : 24;
   };
 
-  useEffect(() => {
-    if (done || !ready) return;
-    const step = steps[pos.i];
-    let ms: number;
-    let next: () => Pos;
-    if (pos.n < step.cmd.length) {
-      ms = pos.i === 0 && pos.n === 0 ? 500 : TYPE_MS;
-      next = () => ({ ...pos, n: pos.n + 1 });
-    } else if (pos.k < 0) {
-      ms = AFTER_CMD_MS;
-      next = () => {
-        const h = outRefs.current[pos.i]?.offsetHeight ?? 0;
-        return { ...pos, k: 1, h, lines: Math.max(1, Math.round(h / lineHeight())) };
-      };
-    } else if (pos.k < pos.lines) {
-      ms = OUT_LINE_MS;
-      next = () => ({ ...pos, k: pos.k + 1 });
-    } else {
-      ms = AFTER_OUT_MS;
-      next = () => ({ ...START, i: pos.i + 1 });
-    }
-    const id = window.setTimeout(() => setPos(next()), ms);
-    return () => window.clearTimeout(id);
-  }, [pos, done, ready, steps]);
-
-  const doneReported = useRef(false);
-  useEffect(() => {
-    if (done && animated.current && !doneReported.current) {
-      doneReported.current = true;
-      onDone?.();
-    }
-  }, [done, onDone]);
+  // The timeline itself lives in lib/typedSession (pure) and useTypedSession.
+  const cmds = useMemo(() => steps.map(s => s.cmd), [steps]);
+  const measure = useCallback((i: number) => {
+    const h = outRefs.current[i]?.offsetHeight ?? 0;
+    return { h, lines: Math.round(h / lineHeight()) };
+  }, []);
+  const { pos, done, animated } = useTypedSession({ cmds, animate, ready, measure, onDone });
 
   // Auto-scroll like a real terminal: one line per tick toward the newest
   // printed line, and on to the final prompt once the session ends.
   const scrollTarget = useRef(0);
   useEffect(() => {
     const body = bodyRef.current;
-    if (!body || !animated.current) return;
+    if (!body || !animated) return;
     let bottom: number;
     if (done) {
       bottom = body.scrollHeight;
@@ -143,10 +104,10 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
       bottom += 26;   // keep the body's bottom padding below the newest line
     }
     scrollTarget.current = Math.max(scrollTarget.current, bottom - body.clientHeight);
-  }, [pos, done]);
+  }, [pos, done, animated]);
 
   useEffect(() => {
-    if (!animated.current) return;
+    if (!animated) return;
     const id = window.setInterval(() => {
       const body = bodyRef.current;
       if (!body) return;
@@ -159,11 +120,11 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
       }
     }, SCROLL_TICK_MS);
     return () => window.clearInterval(id);
-  }, [done]);
+  }, [done, animated]);
 
   return (
     <div className="term-page">
-      <AuroraBackground />
+      <Suspense fallback={null}><AuroraBackground /></Suspense>
       <main className="term fade-in" aria-label={heading}>
         <div className="term-bar">
           <span className="term-dots" aria-hidden="true"><i /><i /><i /></span>

@@ -1,0 +1,107 @@
+/* Site chrome: header (pixel wordmark, nav, theme toggle) and footer. */
+
+/* ---------- Header ---------- */
+.site-header {
+  border-bottom: 0.5px solid var(--border-faint);
+  background: var(--bg-page);
+}
+.site-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+/* Wordmark — the handwritten name */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  flex-shrink: 0;
+  color: var(--text-primary);
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.pixel-wordmark { display: block; height: 32px; width: auto; }
+@media (max-width: 640px) { .pixel-wordmark { height: 26px; } }
+
+/* Nav */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.site-nav {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.nav-link {
+  position: relative;
+  font-family: var(--font-nerd);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--text-secondary);
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+  transition: color 0.15s ease;
+}
+.nav-link:hover { color: var(--text-primary); }
+.nav-link.is-active { color: var(--text-primary); }
+.nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -3px;
+  height: 1.5px;
+  background: currentColor;   /* same colour as the label */
+}
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 999px;
+  color: var(--text-tertiary);
+  background: none; border: 0; cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.icon-btn:hover { color: var(--text-primary); background: var(--bg-subtle); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  border-top: 0.5px solid var(--border-faint);
+  margin-top: 80px;
+}
+.site-footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.site-footer .copy {
+  font-family: var(--font-nerd);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+  .site-header-inner,
+  .site-footer-inner { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 640px) {
+  /* Header — one row: two nav items fit beside the wordmark */
+  .site-header-inner { padding-top: 12px; padding-bottom: 12px; }
+  .header-actions    { gap: 12px; }
+  .site-nav          { gap: 16px; }
+  .nav-link          { padding: 8px 0; font-size: 16px; }   /* ≥40px touch via line-height + padding */
+  .icon-btn          { width: 38px; height: 38px; }
+
+  .site-footer-inner { padding-top: 16px; padding-bottom: 16px; gap: 12px; }
+}

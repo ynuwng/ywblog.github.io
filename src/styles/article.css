@@ -1,0 +1,582 @@
+/* Article pages: layout, header, contents, sidenotes, tail and code blocks,
+   then the Typora typography layer for the title and .prose. */
+
+/* ---------- Layout ---------- */
+/* Container used for views without a margin (Home, Tag, About) */
+
+/* Article — centered 720px text column (~70ch at 17px). Articles with sidenotes get the
+   Tufte layout: a 260px right margin holds the notes. Below 1120px the
+   margin folds away and sidenotes drop inline under their paragraph. */
+.article-page {
+  max-width: calc(720px + 2 * 24px);
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+.article-page > article { max-width: 720px; }
+@media (min-width: 1120px) {
+  .article-page.has-sidenotes { max-width: calc(720px + 32px + 260px + 2 * 24px); }
+}
+
+/* ---------- Hairline ---------- */
+.rule {
+  border: 0;
+  border-top: 0.5px solid var(--border-faint);
+  margin: 0;
+}
+
+/* ---------- Mono metadata utilities ----------
+   Central typographic move: anywhere we want to set something
+   apart we use mono with letter-spacing — never small caps,
+   never color, never weight.
+*/
+.meta {
+  font-family: var(--font-nerd);
+  font-size: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+}
+
+/* ---------- Inline tag strip (replaces all pill styles) ---------- */
+.tag-strip {
+  font-family: var(--font-nerd);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  text-transform: lowercase;
+}
+.tag-strip a, .tag-strip button {
+  color: var(--text-tertiary);
+  background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+  letter-spacing: inherit;
+  transition: color 0.15s ease;
+}
+.tag-strip a:hover, .tag-strip button:hover { color: var(--accent); }
+.tag-strip .sep { margin: 0 6px; opacity: 0.7; }
+.tag-strip { display: inline-flex; flex-wrap: wrap; gap: 0 12px; }
+.article-tail .cb-copy {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  white-space: nowrap;
+}
+.article-tail .cb-copy:hover { color: var(--text-primary) !important; }
+
+/* ---------- Article — prose (Stripe Press measurements) ---------- */
+
+.prose p + p { margin-top: 0; }
+
+.prose h2 {
+  font-family: var(--font-text);
+              /* 26px */
+  line-height: 1.2;
+  font-weight: 600;                     /* book-cover weight */
+  color: var(--text-primary);
+  margin: 2.4rem 0 0.6rem;
+  letter-spacing: -0.012em;
+}
+.prose h3 {
+  font-family: var(--font-text);
+              /* 20px */
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 1.8rem 0 0.5rem;
+  letter-spacing: -0.005em;
+}
+.prose h2 + p, .prose h3 + p { margin-top: 0; }
+
+.prose a {
+
+  transition: color 0.2s ease;
+}
+
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+
+.prose em { font-style: italic; }
+
+/* Inline code only — strictly excluded from the highlighted code block. */
+
+.prose pre {
+  
+  color: var(--text-primary);
+
+  padding: 18px 20px;
+  overflow-x: auto;
+}
+
+/* Nuke any inherited chrome (borders, underlines, backgrounds) on every
+   element inside the syntax-highlighter output. The wrapper itself keeps
+   its outer border via .code-block-wrapper above. */
+.code-block-wrapper pre,
+.code-block-wrapper pre *,
+.code-block-wrapper code,
+.code-block-wrapper code * {
+  border: 0 !important;
+  border-radius: 0 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.code-block-wrapper pre { padding: 14px 18px !important; margin: 0 !important; }
+
+.prose th {
+  font-family: var(--font-sans);
+  
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 0.5px solid var(--border-default);
+  
+}
+.prose td {
+  padding: 8px 12px;
+  border-bottom: 0.5px solid var(--border-faint);
+  
+}
+
+.prose img { width: 100%; max-width: 100%; height: auto;  margin: var(--text-article-img-gap) 0; display: block; }
+/* Markdown images are figure-wrapped (Article.tsx); the 28px gap lives on the
+   figure's margin below — inside the card the image sits flush with the padding. */
+.prose figure img { margin: 0; width: 100%; max-width: 100%; height: auto; }
+
+/* Equation tag styling — KaTeX manual \tag{} */
+.prose .katex-display { margin: 1.4em 0; }
+
+.prose .katex {
+  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-size: 1.08em;
+  line-height: 1;
+  vertical-align: -0.04em;
+}
+.prose .katex,
+.prose .katex * {
+  line-break: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: nowrap;
+}
+.prose .katex-display > .katex {
+  font-size: 1em;
+  vertical-align: 0;
+}
+.prose em .katex {
+  font-style: normal;
+}
+.prose .katex .tag {
+  font-family: var(--font-mono) !important;
+  font-size: 0.78em;
+  color: var(--text-tertiary);
+  letter-spacing: 0.04em;
+}
+
+/* Figures (Stripe-Press caption: serif italic, slightly larger) */
+.prose figure {
+  background: var(--bg-subtle);
+  border-radius: 6px;
+  padding: 20px 20px 16px;
+  max-width: 100%;
+  margin: var(--text-article-img-gap) 0;     /* 28px, full column width */
+  border: 0.5px solid var(--border-faint);
+}
+.prose figcaption {
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.5;
+  
+  font-style: italic;
+  margin-top: 14px;
+}
+
+/* ---------- Article header ---------- */
+.article-head { margin-bottom: 36px; }
+.article-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-article-h1);         /* 34px */
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+  text-transform: none;
+  color: var(--text-primary);
+  margin: 0 0 18px;
+}
+.article-meta {
+  font-family: var(--font-nerd);
+  font-size: var(--text-meta);
+  letter-spacing: var(--text-meta-tracking);
+  color: var(--text-tertiary);
+  text-transform: none;
+}
+.article-meta .sep { margin: 0 8px; opacity: 0.6; }
+.article-meta em {
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+/* Inline contents — replaces the old TOC rail so the right margin is free
+   for sidenotes. */
+.article-toc {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg-page); padding: 12px 0;
+  margin: 0 0 28px; border-bottom: 1px solid var(--border-default);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+.article-toc.is-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.article-toc summary { cursor: pointer; font-family: var(--font-nerd); font-size: 12px; color: var(--text-secondary); padding: 6px 0; }
+.article-toc summary span { float: right; color: var(--text-tertiary); }
+.article-toc details[open] ol { max-height: 28vh; overflow-y: auto; padding-top: 8px; }
+.article-toc .toc-subsection { padding-left: 20px; }
+.article-toc a[aria-current="location"] { color: var(--text-primary); text-decoration: underline; text-underline-offset: 4px; }
+.prose h2, .prose h3 { scroll-margin-top: 38vh; }
+.article-toc ol { list-style: none; margin: 0; padding: 0; }
+.article-toc li {
+  display: flex; gap: 10px; align-items: baseline;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.article-toc .toc-num {
+  font-family: var(--font-nerd);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.article-toc a { color: var(--text-secondary); text-decoration: none; }
+.article-toc a:hover { color: var(--accent); }
+
+/* Sidenotes — Markdown footnotes ([^1]) rendered in the right margin. */
+.prose .sidenote-ref,
+.prose .sidenote-num {
+  font-family: var(--font-mono);
+  font-size: 0.62em;
+  color: var(--accent);
+  vertical-align: super;
+  line-height: 0;
+}
+.prose .sidenote-ref { margin-left: 1px; }
+.prose .sidenote-num { margin-right: 6px; }
+.prose .sidenote {
+  float: right;
+  clear: right;
+  width: 260px;
+  margin: 0.35em calc(-260px - 32px) 1em 0;
+  
+  line-height: 1.55;
+  
+}
+@media (max-width: 1119px) {
+  .prose .sidenote {
+    float: none;
+    display: block;
+    width: auto;
+    margin: 0.6em 0 0.9em;
+    padding-left: 0.9em;
+    border-left: 1px solid var(--border-default);
+  }
+}
+
+/* Article tail (license, share, tags) */
+.article-tail {
+  margin-top: 56px;
+  padding-top: 18px;
+  border-top: 0.5px solid var(--border-faint);
+}
+.article-tail-row {
+  display: flex; align-items: baseline; flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+.article-tail-row .label {
+  font-family: var(--font-nerd);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  text-transform: none;
+  font-weight: 500;
+}
+
+/* ---------- Code block ---------- */
+.code-block-wrapper {
+  margin: 1.6em 0 1.9em;
+  border: 0.5px solid var(--border-faint);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.code-block-plain pre {
+  padding: 18px 20px;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--font-code);
+  font-size: var(--text-code-block);
+  line-height: 1.65;
+}
+.code-block-wrapper .cb-bar {
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+  padding: 6px 14px;
+  font-family: var(--font-nerd);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  border-bottom: 0.5px solid var(--border-faint);
+}
+/* Code blocks read as small terminal windows: traffic lights in the bar. */
+.code-block-wrapper .cb-bar::before {
+  content: "";
+  flex: none;
+  width: 46px; height: 10px;
+  background:
+    radial-gradient(circle at 5px 5px, #FF5F57 4.5px, transparent 5px),
+    radial-gradient(circle at 23px 5px, #FEBC2E 4.5px, transparent 5px),
+    radial-gradient(circle at 41px 5px, #28C840 4.5px, transparent 5px);
+}
+.code-block-wrapper .cb-bar .cb-copy { margin-left: auto; }
+.code-block-wrapper .cb-copy {
+  font-family: var(--font-nerd);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+  background: none; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  text-transform: lowercase;
+  transition: color 0.15s ease;
+}
+.code-block-wrapper .cb-copy:hover { color: var(--text-primary); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+  .article-page      { padding: 28px 20px 64px; }
+  .article-head      { margin-bottom: 28px; }
+}
+@media (max-width: 640px) {
+  .article-page { padding-left: 18px; padding-right: 18px; }
+  .article-page      { padding-top: 24px; padding-bottom: 56px; }
+
+  /* Prose tightening */
+  .prose h2             { margin: 1.9rem 0 0.5rem; }
+  .prose h3             { margin: 1.5rem 0 0.4rem; }
+  .prose figure         { padding: 14px 14px 12px; margin: 1.5em 0; border-radius: 4px; }
+  .prose figcaption     { font-size: 14px; margin-top: 10px; }
+
+  /* Code blocks — fit on the screen, reasonable font size */
+  .code-block-wrapper { margin: 1.2em -18px; border-radius: 0; border-left: 0; border-right: 0; }
+  .code-block-wrapper .cb-bar { padding: 6px 16px; }
+
+  /* Tables overflow horizontally rather than overflowing the page */
+  .prose table { display: block;  overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Article tail — looser tap targets */
+  .tag-strip button { padding: 4px 0; }
+}
+@media (max-width: 380px) {
+  .article-page { padding-left: 14px; padding-right: 14px; }
+  .code-block-wrapper { margin-left: -14px; margin-right: -14px; }
+}
+
+/* =====================================================================
+   Typora typography — article title + .prose only.
+   Light: Typora "Apple Cn En". Dark: derived from Apple Cn En (same layout).
+   Site chrome (header, footer) and the terminal pages have their own styles.
+   Source theme: typora-themes/apple-cn-en.css
+   ===================================================================== */
+:root {
+  --ty-text:          #24292f;
+  --ty-soft:          #57606a;
+  --ty-muted:         #6e7781;
+  --ty-border:        #d0d7de;
+  --ty-border-strong: #afb8c1;
+  --ty-link:          #0969da;
+  --ty-link-hover:    #0550ae;
+  --ty-quote-bar:     #0969da;
+  --ty-quote-bg:      rgba(221, 244, 255, 0.58);
+  --ty-quote-text:    #57606a;
+  --ty-code-inline-bg:     rgba(175, 184, 193, 0.2);
+  --ty-code-inline-border: rgba(217, 207, 193, 0.72);
+  --ty-code-inline-text:   #cf222e;
+  --ty-code-bg:       #f6f8fa;
+  --ty-th-bg:         #f6f8fa;
+  --ty-th-text:       #24292f;
+  --ty-td-bg:         transparent;
+  --ty-stripe-bg:     #f6f8fa;
+  --ty-mark-bg:       #fff8c5;
+  --ty-hr:            linear-gradient(to right, transparent, #afb8c1, transparent);
+  --ty-size:          16px;
+  --ty-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ty-text-font: "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
+                  "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --ty-display-font: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
+                  "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+.dark {
+  /* Derived from Apple Cn En: same structure and fonts, colours mapped
+     onto the warm graphite page (--bg-page #1F1E1C). */
+  --ty-text:          #E6E4DE;
+  --ty-soft:          #AEACA6;
+  --ty-muted:         #8F8D87;
+  --ty-border:        rgba(255, 255, 255, 0.12);
+  --ty-border-strong: rgba(255, 255, 255, 0.22);
+  --ty-link:          #58A6FF;
+  --ty-link-hover:    #79B8FF;
+  --ty-quote-bar:     #58A6FF;
+  --ty-quote-bg:      rgba(88, 166, 255, 0.10);
+  --ty-quote-text:    #AEACA6;
+  --ty-code-inline-bg:     rgba(255, 255, 255, 0.08);
+  --ty-code-inline-border: rgba(255, 255, 255, 0.10);
+  --ty-code-inline-text:   #FF7B72;
+  --ty-code-bg:       #2A2926;
+  --ty-th-bg:         rgba(255, 255, 255, 0.05);
+  --ty-th-text:       #E6E4DE;
+  --ty-td-bg:         transparent;
+  --ty-stripe-bg:     rgba(255, 255, 255, 0.03);
+  --ty-mark-bg:       rgba(210, 153, 34, 0.35);
+  --ty-hr:            linear-gradient(to right, transparent, rgba(255, 255, 255, 0.24), transparent);
+}
+@media (max-width: 640px) { :root { --ty-size: 15px; } }
+
+/* Title — Typora h1 */
+.article-title,
+.article-title:lang(zh-CN) {
+  font-family: var(--ty-display-font);
+  font-size: calc(var(--ty-size) * 2.28);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0;
+  color: var(--ty-text);
+}
+@media (max-width: 640px) { .article-title { font-size: calc(var(--ty-size) * 1.9); } }
+
+/* Body */
+.prose {
+  font-family: var(--ty-text-font);
+  font-size: var(--ty-size);
+  line-height: 1.5;
+  color: var(--ty-text);
+  overflow-wrap: break-word;
+}
+.prose [lang="zh-CN"]:not(code, kbd, samp) { font-family: var(--ty-text-font); }
+.prose p,
+.prose p:lang(zh-CN),
+.prose li:lang(zh-CN) { line-height: 1.5; }
+.prose p { margin: 1rem 0; hanging-punctuation: allow-end; }
+.prose > p:first-child { margin-top: 0; }
+
+/* Headings */
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6,
+.prose h2:lang(zh-CN), .prose h3:lang(zh-CN) {
+  font-family: var(--ty-display-font);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0;
+  color: var(--ty-text);
+  margin: 2.1em 0 0.72em;
+}
+.prose h1 { font-size: 2.28em; padding-bottom: 0.42em; border-bottom: 1px solid var(--ty-border-strong); }
+.prose h2 { font-size: 1.62em; padding-bottom: 0.28em; border-bottom: 1px solid var(--ty-border); }
+.prose h3 { font-size: 1.32em; }
+.prose h4 { font-size: 1.12em; }
+.prose h5 { font-size: 1em; color: var(--ty-soft); }
+.prose h6 { font-size: 0.92em; font-weight: 650; color: var(--ty-muted); }
+.prose > :is(h1, h2, h3):first-child { margin-top: 0; }
+.prose :is(h1, h2, h3, h4, h5, h6) code { font-size: inherit; }
+
+/* Links & inline */
+.prose a { color: var(--ty-link); text-decoration: none; text-underline-offset: 0.18em; }
+.prose a:hover { color: var(--ty-link-hover); text-decoration: underline; }
+.prose strong { font-weight: 650; color: var(--ty-text); }
+.prose em { color: var(--ty-text); }
+.prose mark { padding: 0.05em 0.18em; border-radius: 3px; background: var(--ty-mark-bg); color: inherit; }
+.prose del { color: var(--ty-muted); }
+
+/* Lists */
+.prose ul, .prose ol { margin: 1rem 0; padding-left: 1.55em; }
+.prose li { margin: 0.28em 0; padding-left: 0.12em; }
+.prose li > ul, .prose li > ol { margin: 0.25em 0 0.35em; }
+.prose li::marker { color: inherit; }
+
+/* Blockquote */
+.prose blockquote {
+  margin: 1rem 0;
+  padding: 0.2rem 1.15rem;
+  border-left: 3px solid var(--ty-quote-bar);
+  background: var(--ty-quote-bg);
+  color: var(--ty-quote-text);
+  font-style: normal;
+  font-size: inherit;
+  line-height: 1.5;
+}
+.prose blockquote p { margin: 0.65rem 0; }
+
+/* Rule */
+.prose hr {
+  width: auto;
+  height: 1px;
+  margin: 2.2rem 0;
+  border: 0;
+  background: var(--ty-hr);
+}
+
+/* Tables */
+.prose table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 0.95em;
+  line-height: 1.58;
+}
+.prose th, .prose td {
+  padding: 0.58rem 0.82rem;
+  border: 1px solid var(--ty-border);
+  vertical-align: top;
+}
+.prose thead { background: var(--ty-th-bg); }
+.prose th { font-weight: 650; color: var(--ty-th-text); }
+.prose td { color: var(--ty-text); background: var(--ty-td-bg); }
+.prose tbody tr:nth-child(2n) td { background: var(--ty-stripe-bg); }
+
+/* Inline code */
+.prose :not(pre) > code {
+  padding: 0.1em 0.34em;
+  border: 1px solid var(--ty-code-inline-border);
+  border-radius: 4px;
+  background: var(--ty-code-inline-bg);
+  color: var(--ty-code-inline-text);
+  font-family: var(--ty-mono);
+  font-size: 0.88em;
+}
+
+/* Code blocks */
+.prose .code-block-wrapper {
+  margin: 1.25rem 0;
+  border: 1px solid var(--ty-border);
+  border-radius: 7px;
+  background: var(--ty-code-bg);
+}
+.prose .code-block-wrapper .cb-bar { border-bottom: 1px solid var(--ty-border); }
+.prose .code-block-wrapper pre,
+.prose .code-block-wrapper code,
+.prose .code-block-plain pre {
+  font-family: var(--ty-mono) !important;
+  font-size: 0.9em;
+  line-height: 1.55;
+}
+.prose .code-block-wrapper code { font-size: inherit; }
+.prose pre { background: var(--ty-code-bg); border: 1px solid var(--ty-border); border-radius: 7px; }
+
+/* Images & footnotes */
+.prose img { border-radius: 6px; }
+.prose .sidenote { color: var(--ty-soft); font-size: 0.92em; }
+.prose figcaption { color: var(--ty-soft); }
+
+@media (max-width: 640px) {
+  .prose .code-block-wrapper { margin: 1.2em -18px; border-radius: 0; border-left: 0; border-right: 0; }
+  .prose blockquote { padding-left: 0.9em; }
+}

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Copy, Check } from 'lucide-react';
 import { BlogPost } from '../types';
+import { articleSlug } from '../lib/articleSlugs';
+import { CommandLine } from './CommandLine';
 import remarkGfm from 'remark-gfm';
 import { remarkSidenotes } from '../lib/remarkSidenotes';
 import {
@@ -32,6 +34,8 @@ type CodeBlockComp = React.ComponentType<{ language: string; children: string }>
 interface ArticleProps {
   post: BlogPost;
   onTagClick?: (tag: string) => void;
+  /** `cd ..` at the end of the article: back to Writing. */
+  onBack?: () => void;
 }
 
 /* Slugify heading text for anchor IDs (used for TOC + KaTeX equation hash links) */
@@ -66,7 +70,7 @@ function escapeCurrencyDollars(md: string): string {
   }).join('\n');
 }
 
-export function Article({ post, onTagClick }: ArticleProps) {
+export function Article({ post, onTagClick, onBack }: ArticleProps) {
   const [copied, setCopied] = useState(false);
 
   const content = useMemo(() => escapeCurrencyDollars(post.content || ''), [post.content]);
@@ -180,6 +184,7 @@ export function Article({ post, onTagClick }: ArticleProps) {
       <article>
         {/* Header */}
         <header className="article-head">
+          <CommandLine cmd={`cat ${articleSlug(post)}.md`} className="article-cmd" />
           <h1 className="article-title" lang={textLang(title)}>{title}</h1>
           <div className="article-meta">
             <span>{formatDate(post.date)}</span>
@@ -196,7 +201,8 @@ export function Article({ post, onTagClick }: ArticleProps) {
         {outline.length >= 2 && (
           <nav ref={tocRef} className={`article-toc${tocHidden ? ' is-hidden' : ''}`}
             aria-label="Contents" aria-hidden={tocHidden}
-            {...(tocHidden ? { inert: '' } : {})}>
+            // `inert` is missing from this React version's DOM types.
+            {...(tocHidden ? ({ inert: '' } as unknown as React.HTMLAttributes<HTMLElement>) : {})}>
             <details open={tocOpen} onToggle={(e) => setTocOpen(e.currentTarget.open)}>
               <summary>Contents <span>{outline.length} sections</span></summary>
               <ol>
@@ -332,13 +338,10 @@ export function Article({ post, onTagClick }: ArticleProps) {
         <div className="article-tail">
           {post.tags && post.tags.length > 0 && (
             <div className="article-tail-row" style={{ alignItems: 'center' }}>
-              <span className="label">Tags</span>
+              <span className="label">tags</span>
               <span className="tag-strip">
-                {post.tags.map((tag, i) => (
-                  <React.Fragment key={tag}>
-                    {i > 0 && <span className="sep">·</span>}
-                    <button onClick={() => onTagClick && onTagClick(tag)}>{tag}</button>
-                  </React.Fragment>
+                {post.tags.map(tag => (
+                  <button key={tag} type="button" onClick={() => onTagClick && onTagClick(tag)}>#{tag}</button>
                 ))}
               </span>
             </div>
@@ -353,7 +356,7 @@ export function Article({ post, onTagClick }: ArticleProps) {
             }}
           >
             <p className="meta" style={{ margin: 0, textTransform: 'none' }}>
-              <span style={{ textTransform: 'uppercase' }}>License </span>
+              <span>license </span>
               <a
                 href="https://creativecommons.org/licenses/by-nc/4.0/"
                 target="_blank"
@@ -370,13 +373,28 @@ export function Article({ post, onTagClick }: ArticleProps) {
                 setTimeout(() => setCopied(false), 2000);
               }}
               className="cb-copy"
-              style={{ font: 'inherit', fontFamily: 'var(--font-mono)', fontSize: '11px', letterSpacing: '0.04em', color: 'var(--text-tertiary)' }}
+              style={{ font: 'inherit', fontFamily: 'var(--font-nerd)', fontSize: '11px', letterSpacing: '0.02em', color: 'var(--text-tertiary)' }}
               aria-label="Copy link to this article"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
               <span>{copied ? 'copied' : 'copy link'}</span>
             </button>
           </div>
+
+          {onBack && (
+            <a
+              className="article-back"
+              href="/"
+              onClick={e => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onBack();
+              }}
+              aria-label="Back to writing"
+            >
+              <CommandLine cmd="cd .." />
+            </a>
+          )}
         </div>
       </article>
 

@@ -1,5 +1,6 @@
 import { Sun, Moon } from 'lucide-react';
 import { ViewType as View } from '../hooks/useRouter';
+import { PixelWordmark } from './PixelWordmark';
 
 interface BlogHeaderProps {
   onNavigate: (view: View) => void;
@@ -24,9 +25,9 @@ export function BlogHeader({ onNavigate, currentView, theme, onToggleTheme }: Bl
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        {/* Wordmark — the handwritten name */}
-        <button onClick={() => onNavigate('home')} className="wordmark" aria-label="Go home">
-          Yuan Wang
+        {/* Wordmark — the name in pixel lettering */}
+        <button onClick={() => onNavigate('home')} className="wordmark" aria-label="Yuan Wang, home">
+          <PixelWordmark />
         </button>
 
         <div className="header-actions">

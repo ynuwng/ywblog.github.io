@@ -1,12 +1,14 @@
 import { BlogHeader } from './components/BlogHeader';
 import { Writing } from './components/Writing';
+import { NotFound } from './components/NotFound';
+import { CommandLine } from './components/CommandLine';
 import { Footer } from './components/Footer';
 import { AdminGate } from './components/AdminGate';
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useBlogPosts } from './hooks/useBlogPosts';
 import { useBlogPost } from './hooks/useBlogPost';
 import { useRouter } from './hooks/useRouter';
-import { articlePath, findPostByArticleKey, resolveArticleKey } from './lib/articleSlugs';
+import { articlePath, articleSlug, findPostByArticleKey, resolveArticleKey } from './lib/articleSlugs';
 
 // Sonner is only needed for admin toasts — exclude from production bundle entirely.
 const DevToaster = import.meta.env.DEV
@@ -28,12 +30,8 @@ const Admin           = import.meta.env.DEV
   ? lazy(() => import('./components/Admin').then(m => ({ default: m.Admin })))
   : null;
 
-// Quiet loading fallback — matches editorial tone.
-const LoadingSpinner = () => (
-  <div className="editorial" style={{ paddingTop: '4rem', paddingBottom: '4rem' }}>
-    <p className="meta" style={{ textAlign: 'center' }}>Loading…</p>
-  </div>
-);
+// Route chunks are small; show nothing rather than flash a loading line.
+const RouteFallback = () => null;
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
@@ -62,6 +60,11 @@ export default function App() {
 
   // fetchedPost has full content; fall back to list metadata when API is down
   const currentArticle = fetchedPost ?? postInList ?? null;
+  // File name shown in the article's shell lines (`cat <slug>.md`).
+  const articleFile = `${currentArticle ? articleSlug(currentArticle) : selectedArticle ?? 'article'}.md`;
+
+  const goHome  = useCallback(() => navigate('home'), [navigate]);
+  const goAbout = useCallback(() => navigate('about'), [navigate]);
 
   useEffect(() => {
     if (currentView !== 'article' || !currentArticle || selectedArticle === currentArticle.id) return;
@@ -104,30 +107,43 @@ export default function App() {
       {currentView === 'home' ? (
         <Writing posts={blogPosts} loading={loadingPosts} onArticle={goArticle} onTag={goTag} />
       ) : currentView === 'about' ? (
-        <Suspense fallback={<LoadingSpinner />}>
+        <Suspense fallback={<RouteFallback />}>
           <About />
         </Suspense>
       ) : currentView === 'article' ? (
         (loadingPosts || loadingArticle) && !currentArticle?.content ? (
-          <div className="editorial" style={{ padding: '4rem 0', textAlign: 'center' }}>
-            <p className="meta">Loading article…</p>
+          // Loading: the article's own `cat` line with a blinking cursor.
+          <div className="article-page">
+            <CommandLine cmd={`cat ${articleFile}`} cursor className="article-cmd" />
           </div>
         ) : currentArticle ? (
-          <Suspense fallback={<LoadingSpinner />}>
-            <Article post={currentArticle} onTagClick={goTag} />
+          <Suspense fallback={<RouteFallback />}>
+            <Article post={currentArticle} onTagClick={goTag} onBack={goHome} />
           </Suspense>
         ) : (
-          <div className="editorial" style={{ padding: '4rem 0', textAlign: 'center' }}>
-            <p className="meta">Article not found.</p>
-          </div>
+          <NotFound
+            key={selectedArticle ?? ''}
+            command={`cat ~/writing/${articleFile}`}
+            error={`cat: ~/writing/${articleFile}: No such file or directory`}
+            onHome={goHome}
+            onAbout={goAbout}
+          />
         )
       ) : currentView === 'tagged' && selectedTag ? (
-        <Suspense fallback={<LoadingSpinner />}>
-          <TaggedArticles tag={selectedTag} posts={blogPosts} onArticleClick={goArticle} />
+        <Suspense fallback={<RouteFallback />}>
+          <TaggedArticles tag={selectedTag} posts={blogPosts} loading={loadingPosts} onArticleClick={goArticle} onTagClick={goTag} />
         </Suspense>
+      ) : currentView === 'notfound' ? (
+        <NotFound
+          key={window.location.pathname}
+          command={`cd ${decodeURI(window.location.pathname)}`}
+          error={`cd: no such file or directory: ${decodeURI(window.location.pathname)}`}
+          onHome={goHome}
+          onAbout={goAbout}
+        />
       ) : currentView === 'admin' && Admin ? (
         <AdminGate>
-          <Suspense fallback={<LoadingSpinner />}>
+          <Suspense fallback={<RouteFallback />}>
             <Admin refreshPosts={refreshPosts} />
           </Suspense>
         </AdminGate>
