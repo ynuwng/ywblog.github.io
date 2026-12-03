@@ -2,11 +2,9 @@
 // Fails on every other advisory at moderate severity or above.
 import { spawnSync } from 'node:child_process';
 
-const allowed = {
-  // picomatch ReDoS. No patched version exists and every Vite release depends on it.
-  // It only runs at build time on the project's own globs. Remove once patched.
-  'GHSA-fc5q-39xc-vjpf': 'picomatch ReDoS, no patch available',
-};
+// Add an entry only for an advisory with no patched release, with the reason:
+//   'GHSA-xxxx-xxxx-xxxx': 'why it is safe to ignore for now',
+const allowed = {};
 const levels = ['moderate', 'high', 'critical'];
 
 const run = spawnSync('npm', ['audit', '--json'], { encoding: 'utf8' });
