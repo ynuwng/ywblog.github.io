@@ -299,9 +299,9 @@
   --font-code:  var(--font-mono);
 
   /* Surfaces — Paper canvas, Stone-tinted panels. */
-  --bg-page:    #F8F7F3;   /* paper-50, lightened */
-  --bg-surface: #F8F7F3;
-  --bg-subtle:  #EEECE6;   /* stone tint, one step below the page */
+  --bg-page:    #FFFFFF;   /* pure white, matching Typora Apple Cn En */
+  --bg-surface: #FFFFFF;
+  --bg-subtle:  #F6F8FA;   /* Typora code/table grey, one step below the page */
   color-scheme: light;
   --code-comment: #686868;
   --code-keyword: #C42B35;
@@ -1168,4 +1168,204 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .fade-in { animation: none; }
   * { transition: none !important; }
+}
+
+/* =====================================================================
+   Typora typography — article title + .prose only.
+   Light: Typora "Apple Cn En". Dark: derived from Apple Cn En (same layout).
+   Site chrome (header, home list, footer) keeps the editorial system.
+   Source theme: typora-themes/apple-cn-en.css
+   ===================================================================== */
+:root {
+  --ty-text:          #24292f;
+  --ty-soft:          #57606a;
+  --ty-muted:         #6e7781;
+  --ty-border:        #d0d7de;
+  --ty-border-strong: #afb8c1;
+  --ty-link:          #0969da;
+  --ty-link-hover:    #0550ae;
+  --ty-quote-bar:     #0969da;
+  --ty-quote-bg:      rgba(221, 244, 255, 0.58);
+  --ty-quote-text:    #57606a;
+  --ty-code-inline-bg:     rgba(175, 184, 193, 0.2);
+  --ty-code-inline-border: rgba(217, 207, 193, 0.72);
+  --ty-code-inline-text:   #cf222e;
+  --ty-code-bg:       #f6f8fa;
+  --ty-th-bg:         #f6f8fa;
+  --ty-th-text:       #24292f;
+  --ty-td-bg:         transparent;
+  --ty-stripe-bg:     #f6f8fa;
+  --ty-mark-bg:       #fff8c5;
+  --ty-hr:            linear-gradient(to right, transparent, #afb8c1, transparent);
+  --ty-size:          16px;
+  --ty-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ty-text-font: "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
+                  "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --ty-display-font: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
+                  "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+.dark {
+  /* Derived from Apple Cn En: same structure and fonts, colours mapped
+     onto the warm graphite page (--bg-page #1F1E1C). */
+  --ty-text:          #E6E4DE;
+  --ty-soft:          #AEACA6;
+  --ty-muted:         #8F8D87;
+  --ty-border:        rgba(255, 255, 255, 0.12);
+  --ty-border-strong: rgba(255, 255, 255, 0.22);
+  --ty-link:          #58A6FF;
+  --ty-link-hover:    #79B8FF;
+  --ty-quote-bar:     #58A6FF;
+  --ty-quote-bg:      rgba(88, 166, 255, 0.10);
+  --ty-quote-text:    #AEACA6;
+  --ty-code-inline-bg:     rgba(255, 255, 255, 0.08);
+  --ty-code-inline-border: rgba(255, 255, 255, 0.10);
+  --ty-code-inline-text:   #FF7B72;
+  --ty-code-bg:       #2A2926;
+  --ty-th-bg:         rgba(255, 255, 255, 0.05);
+  --ty-th-text:       #E6E4DE;
+  --ty-td-bg:         transparent;
+  --ty-stripe-bg:     rgba(255, 255, 255, 0.03);
+  --ty-mark-bg:       rgba(210, 153, 34, 0.35);
+  --ty-hr:            linear-gradient(to right, transparent, rgba(255, 255, 255, 0.24), transparent);
+}
+@media (max-width: 640px) { :root { --ty-size: 15px; } }
+
+/* Title — Typora h1 */
+.article-title,
+.article-title:lang(zh-CN) {
+  font-family: var(--ty-display-font);
+  font-size: calc(var(--ty-size) * 2.28);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0;
+  color: var(--ty-text);
+}
+@media (max-width: 640px) { .article-title { font-size: calc(var(--ty-size) * 1.9); } }
+
+/* Body */
+.prose {
+  font-family: var(--ty-text-font);
+  font-size: var(--ty-size);
+  line-height: 1.5;
+  color: var(--ty-text);
+  overflow-wrap: break-word;
+}
+.prose [lang="zh-CN"]:not(code, kbd, samp) { font-family: var(--ty-text-font); }
+.prose p,
+.prose p:lang(zh-CN),
+.prose li:lang(zh-CN) { line-height: 1.5; }
+.prose p { margin: 1rem 0; hanging-punctuation: allow-end; }
+.prose > p:first-child { margin-top: 0; }
+
+/* Headings */
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6,
+.prose h2:lang(zh-CN), .prose h3:lang(zh-CN) {
+  font-family: var(--ty-display-font);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0;
+  color: var(--ty-text);
+  margin: 2.1em 0 0.72em;
+}
+.prose h1 { font-size: 2.28em; padding-bottom: 0.42em; border-bottom: 1px solid var(--ty-border-strong); }
+.prose h2 { font-size: 1.62em; padding-bottom: 0.28em; border-bottom: 1px solid var(--ty-border); }
+.prose h3 { font-size: 1.32em; }
+.prose h4 { font-size: 1.12em; }
+.prose h5 { font-size: 1em; color: var(--ty-soft); }
+.prose h6 { font-size: 0.92em; font-weight: 650; color: var(--ty-muted); }
+.prose > :is(h1, h2, h3):first-child { margin-top: 0; }
+.prose :is(h1, h2, h3, h4, h5, h6) code { font-size: inherit; }
+
+/* Links & inline */
+.prose a { color: var(--ty-link); text-decoration: none; text-underline-offset: 0.18em; }
+.prose a:hover { color: var(--ty-link-hover); text-decoration: underline; }
+.prose strong { font-weight: 650; color: var(--ty-text); }
+.prose em { color: var(--ty-text); }
+.prose mark { padding: 0.05em 0.18em; border-radius: 3px; background: var(--ty-mark-bg); color: inherit; }
+.prose del { color: var(--ty-muted); }
+
+/* Lists */
+.prose ul, .prose ol { margin: 1rem 0; padding-left: 1.55em; }
+.prose li { margin: 0.28em 0; padding-left: 0.12em; }
+.prose li > ul, .prose li > ol { margin: 0.25em 0 0.35em; }
+.prose li::marker { color: inherit; }
+
+/* Blockquote */
+.prose blockquote {
+  margin: 1rem 0;
+  padding: 0.2rem 1.15rem;
+  border-left: 3px solid var(--ty-quote-bar);
+  background: var(--ty-quote-bg);
+  color: var(--ty-quote-text);
+  font-style: normal;
+  font-size: inherit;
+  line-height: 1.5;
+}
+.prose blockquote p { margin: 0.65rem 0; }
+
+/* Rule */
+.prose hr {
+  width: auto;
+  height: 1px;
+  margin: 2.2rem 0;
+  border: 0;
+  background: var(--ty-hr);
+}
+
+/* Tables */
+.prose table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 0.95em;
+  line-height: 1.58;
+}
+.prose th, .prose td {
+  padding: 0.58rem 0.82rem;
+  border: 1px solid var(--ty-border);
+  vertical-align: top;
+}
+.prose thead { background: var(--ty-th-bg); }
+.prose th { font-weight: 650; color: var(--ty-th-text); }
+.prose td { color: var(--ty-text); background: var(--ty-td-bg); }
+.prose tbody tr:nth-child(2n) td { background: var(--ty-stripe-bg); }
+
+/* Inline code */
+.prose :not(pre) > code {
+  padding: 0.1em 0.34em;
+  border: 1px solid var(--ty-code-inline-border);
+  border-radius: 4px;
+  background: var(--ty-code-inline-bg);
+  color: var(--ty-code-inline-text);
+  font-family: var(--ty-mono);
+  font-size: 0.88em;
+}
+
+/* Code blocks */
+.prose .code-block-wrapper {
+  margin: 1.25rem 0;
+  border: 1px solid var(--ty-border);
+  border-radius: 7px;
+  background: var(--ty-code-bg);
+}
+.prose .code-block-wrapper .cb-bar { border-bottom: 1px solid var(--ty-border); }
+.prose .code-block-wrapper pre,
+.prose .code-block-wrapper code,
+.prose .code-block-plain pre {
+  font-family: var(--ty-mono) !important;
+  font-size: 0.9em;
+  line-height: 1.55;
+}
+.prose .code-block-wrapper code { font-size: inherit; }
+.prose pre { background: var(--ty-code-bg); border: 1px solid var(--ty-border); border-radius: 7px; }
+
+/* Images & footnotes */
+.prose img { border-radius: 6px; }
+.prose .sidenote { color: var(--ty-soft); font-size: 0.92em; }
+.prose figcaption { color: var(--ty-soft); }
+
+@media (max-width: 640px) {
+  .prose .code-block-wrapper { margin: 1.2em -18px; border-radius: 0; border-left: 0; border-right: 0; }
+  .prose blockquote { padding-left: 0.9em; }
 }
