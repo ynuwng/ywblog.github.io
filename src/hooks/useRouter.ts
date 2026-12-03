@@ -21,6 +21,13 @@ export function parsePath(): { view: ViewType; articleId?: string; tag?: string 
   return { view: 'notfound' };
 }
 
+// Whether the latest navigation came from the browser's back/forward buttons
+// (popstate) rather than a click or a fresh page load. Terminal pages read it
+// when they mount: a page returned to through history shows its session
+// already finished instead of typing it again.
+let historyNavigation = false;
+export function isHistoryNavigation() { return historyNavigation; }
+
 function pushPath(path: string) {
   if (path !== window.location.pathname + window.location.search) {
     window.history.pushState(null, '', path);
@@ -41,13 +48,15 @@ export function useRouter() {
   }, []);
 
   useEffect(() => {
-    window.addEventListener('popstate', syncFromLocation);
-    return () => window.removeEventListener('popstate', syncFromLocation);
+    const onPop = () => { historyNavigation = true; syncFromLocation(); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, [syncFromLocation]);
 
-  /* Single navigation primitive — push URL then re-parse state.
-     Used by both direct navigation and browser back/forward (popstate). */
+  /* Single navigation primitive for clicks: push the URL, then re-parse
+     state. Back/forward goes through the popstate listener above. */
   const go = useCallback((path: string, scrollTop = false) => {
+    historyNavigation = false;
     pushPath(path);
     syncFromLocation();
     if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });

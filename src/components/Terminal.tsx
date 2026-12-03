@@ -1,5 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTypedSession } from '../hooks/useTypedSession';
+import { isHistoryNavigation } from '../hooks/useRouter';
 
 // Nerd Font glyphs (self-hosted subset in public/fonts/; adding one means
 // re-subsetting the font).
@@ -28,7 +29,9 @@ type TerminalProps = {
   steps: TerminalStep[];
   /** Directory of the final, idle prompt. */
   finalDir?: string;
-  /** Play the typing session. When false the session shows complete. */
+  /** Play the typing session. When false the session shows complete. It also
+   *  shows complete when the page is reached with the browser's back/forward
+   *  buttons; clicks and page loads (including refresh) replay it. */
   animate?: boolean;
   /** Hold at the first prompt (cursor blinking) until the content is ready. */
   ready?: boolean;
@@ -80,7 +83,9 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
     const h = outRefs.current[i]?.offsetHeight ?? 0;
     return { h, lines: Math.round(h / lineHeight()) };
   }, []);
-  const { pos, done, animated } = useTypedSession({ cmds, animate, ready, measure, onDone });
+  // Read once at mount: returning through history shows the finished session.
+  const [restored] = useState(isHistoryNavigation);
+  const { pos, done, animated } = useTypedSession({ cmds, animate: animate && !restored, ready, measure, onDone });
 
   // What scrolls: the terminal body on desktop, the page itself on touch
   // devices (terminal.css), so mobile browsers can collapse their toolbars.
@@ -100,6 +105,14 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
     root.classList.add('term-printing');
     return () => root.classList.remove('term-printing');
   }, [done]);
+
+  // A session restored from history opens where a finished one ends: at the
+  // final prompt (once the content is ready).
+  useEffect(() => {
+    if (!restored || !ready || !bodyRef.current) return;
+    const { el } = scroller();
+    el.scrollTop = el.scrollHeight;
+  }, [restored, ready]);
 
   // Auto-scroll like a real terminal: one line per tick toward the newest
   // printed line, and on to the final prompt once the session ends.

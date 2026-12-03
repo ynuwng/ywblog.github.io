@@ -3,6 +3,7 @@ import { act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Terminal, type TerminalStep } from './Terminal';
 import { sessionDuration } from '../lib/typedSession';
+import { useRouter } from '../hooks/useRouter';
 
 // WebGL is not available in jsdom; the background is irrelevant here.
 vi.mock('./AuroraBackground', () => ({ AuroraBackground: () => null }));
@@ -52,6 +53,29 @@ describe('Terminal', () => {
     act(() => root.unmount());
     root = createRoot(container);
     expect(document.documentElement.classList.contains('term-view')).toBe(false);
+  });
+
+  it('shows the finished session when reached with back/forward, and replays after a click', () => {
+    reducedMotion(false);
+    let nav!: ReturnType<typeof useRouter>;
+    const Probe = () => { nav = useRouter(); return null; };
+    const probe = createRoot(document.createElement('div'));
+    act(() => probe.render(<Probe />));
+
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate')); });
+    render(<Terminal title="t" heading="About" steps={steps} />);
+    expect(pending('.out-2')).toBe(false);
+    expect(container.querySelector('.term-body.is-printing')).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    act(() => nav.navigate('about'));
+    render(<Terminal title="t" heading="About" steps={steps} />);
+    expect(pending('.out-2')).toBe(true);
+    expect(container.querySelector('.term-body.is-printing')).not.toBeNull();
+
+    act(() => probe.unmount());
+    window.history.replaceState(null, '', '/');
   });
 
   it('types the session over time, then reports done once', () => {
