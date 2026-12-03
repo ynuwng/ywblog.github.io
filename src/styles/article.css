@@ -474,6 +474,11 @@
 .prose p:lang(zh-CN),
 .prose li:lang(zh-CN) { line-height: 1.5; }
 .prose p { margin: 1rem 0; hanging-punctuation: allow-end; }
+/* Chinese text is set flush on both sides, as in print: ragged-right lines
+   leave a gap of up to a character at the end of each line. English stays
+   left-aligned, where justification opens rivers between words. */
+.prose p:lang(zh-CN),
+.prose li:lang(zh-CN) { text-align: justify; }
 .prose > p:first-child { margin-top: 0; }
 
 /* Headings */
