@@ -82,6 +82,25 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
   }, []);
   const { pos, done, animated } = useTypedSession({ cmds, animate, ready, measure, onDone });
 
+  // What scrolls: the terminal body on desktop, the page itself on touch
+  // devices (terminal.css), so mobile browsers can collapse their toolbars.
+  const scroller = () => {
+    const body = bodyRef.current!;
+    if (getComputedStyle(body).overflowY !== 'visible') {
+      return { el: body as Element, offset: 0, view: body.clientHeight };
+    }
+    const page = document.scrollingElement ?? document.documentElement;
+    return { el: page, offset: body.getBoundingClientRect().top + page.scrollTop, view: window.innerHeight };
+  };
+
+  // Touch devices: lock the page while printing (desktop locks the body).
+  useEffect(() => {
+    if (done) return;
+    const root = document.documentElement;
+    root.classList.add('term-printing');
+    return () => root.classList.remove('term-printing');
+  }, [done]);
+
   // Auto-scroll like a real terminal: one line per tick toward the newest
   // printed line, and on to the final prompt once the session ends.
   const scrollTarget = useRef(0);
@@ -103,18 +122,19 @@ export function Terminal({ title, heading, steps, finalDir = '~', animate = true
       }
       bottom += 26;   // keep the body's bottom padding below the newest line
     }
-    scrollTarget.current = Math.max(scrollTarget.current, bottom - body.clientHeight);
+    const { offset, view } = scroller();
+    scrollTarget.current = Math.max(scrollTarget.current, offset + bottom - view);
   }, [pos, done, animated]);
 
   useEffect(() => {
     if (!animated) return;
     const id = window.setInterval(() => {
-      const body = bodyRef.current;
-      if (!body) return;
-      const max = body.scrollHeight - body.clientHeight;
+      if (!bodyRef.current) return;
+      const { el } = scroller();
+      const max = el.scrollHeight - el.clientHeight;
       const target = Math.min(scrollTarget.current, max);
-      if (body.scrollTop < target - 0.5) {
-        body.scrollTop = Math.min(target, body.scrollTop + lineHeight());
+      if (el.scrollTop < target - 0.5) {
+        el.scrollTop = Math.min(target, el.scrollTop + lineHeight());
       } else if (done) {
         window.clearInterval(id);
       }

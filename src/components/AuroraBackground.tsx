@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 // other (domain-warped noise), with yellow, orange and a red-orange core only
 // as small accents. The top edge stays dim so the header reads. Terminal
 // pages are always dark, so there is no light variant. Generated entirely in
-// a fragment shader, no image or video assets. Rendered at half resolution
+// a fragment shader, no image or video assets. Rendered into a small buffer
 // (the field is soft anyway) and capped at 30fps. Pauses in background tabs,
 // draws one still frame under prefers-reduced-motion, and leaves the CSS
 // gradient on html.term-view visible if WebGL is unavailable.
@@ -96,7 +96,16 @@ export function AuroraBackground() {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    const opts = { antialias: false, alpha: false, powerPreference: 'low-power' as const };
+    // Without a real GPU (software rendering: SwiftShader, llvmpipe, some
+    // headless and remote browsers) every frame costs the main thread tens of
+    // milliseconds, so there we draw one still frame and never animate.
+    let still = false;
+    let gl = canvas.getContext('webgl', { ...opts, failIfMajorPerformanceCaveat: true });
+    if (!gl) {
+      still = true;
+      gl = canvas.getContext('webgl', opts) as WebGLRenderingContext | null;
+    }
     if (!gl) return;
 
     let prog: WebGLProgram;
@@ -120,7 +129,10 @@ export function AuroraBackground() {
     const uTime = gl.getUniformLocation(prog, 'uTime');
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
+    // The field is a few huge soft blobs, so a small buffer upscaled by the
+    // browser looks the same as a full-size one: cap the longer side at
+    // MAX_SIDE pixels whatever the window or pixel ratio.
+    const MAX_SIDE = 480;
     const start = performance.now() - 40_000; // start mid-drift, not at the symmetric t=0 pose
     let raf = 0;
     let last = 0;
@@ -133,8 +145,10 @@ export function AuroraBackground() {
     };
 
     const resize = () => {
-      const w = Math.max(1, Math.round(canvas.clientWidth * scale));
-      const h = Math.max(1, Math.round(canvas.clientHeight * scale));
+      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      const scale = Math.min(1, MAX_SIDE / Math.max(cw, ch, 1));
+      const w = Math.max(1, Math.round(cw * scale));
+      const h = Math.max(1, Math.round(ch * scale));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -151,7 +165,7 @@ export function AuroraBackground() {
 
     const play = () => {
       cancelAnimationFrame(raf);
-      if (!reduce.matches && !document.hidden) raf = requestAnimationFrame(loop);
+      if (!still && !reduce.matches && !document.hidden) raf = requestAnimationFrame(loop);
       else draw(performance.now());
     };
 

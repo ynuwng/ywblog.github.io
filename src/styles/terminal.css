@@ -274,3 +274,21 @@ html.dark.term-view .site-footer { border-color: rgba(255, 255, 255, 0.10); }
   .term-post { grid-template-columns: minmax(0, 1fr); }
   .term-post-date { font-size: 0.92em; }
 }
+
+/* Touch devices: the document scrolls instead of the terminal body. Mobile
+   browsers only collapse their toolbars when the page itself scrolls, so a
+   fixed page with an inner scroller would pin them. The header scrolls away
+   with the page, the terminal grows with its content, the background stays
+   fixed, and the page scrollbar is hidden. While the session prints, the page
+   is locked (html.term-printing) and only the auto-scroll moves it. */
+@media (hover: none) and (pointer: coarse) {
+  html.term-view, html.term-view body { height: auto; overflow: visible; }
+  html.term-view { scrollbar-width: none; }
+  html.term-view::-webkit-scrollbar { display: none; }
+  html.term-view.term-printing, html.term-view.term-printing body { overflow: hidden; }
+  html.term-view #root { height: auto; }
+  html.term-view #root > div { height: auto; min-height: 100svh; }
+  .term-page { flex: 1 0 auto; min-height: auto; align-items: flex-start; }
+  .term { max-height: none; }
+  .term-body, .term-body.is-printing { overflow: visible; flex: none; }
+}
