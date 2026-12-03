@@ -388,7 +388,11 @@
    Source theme: typora-themes/apple-cn-en.css
    ===================================================================== */
 :root {
+  /* Roles are shared by both themes: body text, headings and bold, links,
+     quotes, inline code, highlight. Light keeps Apple Cn En's values. */
   --ty-text:          #24292f;
+  --ty-heading:       #24292f;
+  --ty-strong:        #24292f;
   --ty-soft:          #57606a;
   --ty-muted:         #6e7781;
   --ty-border:        #d0d7de;
@@ -416,27 +420,31 @@
                   "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
 }
 .dark {
-  /* Derived from Apple Cn En: same structure and fonts, colours mapped
-     onto the warm graphite page (--bg-page #1F1E1C). */
-  --ty-text:          #E6E4DE;
-  --ty-soft:          #AEACA6;
+  /* Same roles as light, coloured after Yuan's kitty terminal palette
+     (black ground, #bbbbbb text, #ffffff bright, ANSI blue/red/yellow,
+     selection #b5d5ff), softened for long reading on the graphite page.
+     Body text sits a step below white so headings and bold stand out. */
+  --ty-text:          #CFCDC6;
+  --ty-heading:       #F7F6F2;
+  --ty-strong:        #F7F6F2;
+  --ty-soft:          #A8A69F;
   --ty-muted:         #8F8D87;
   --ty-border:        rgba(255, 255, 255, 0.12);
   --ty-border-strong: rgba(255, 255, 255, 0.22);
-  --ty-link:          #58A6FF;
-  --ty-link-hover:    #79B8FF;
-  --ty-quote-bar:     #58A6FF;
-  --ty-quote-bg:      rgba(88, 166, 255, 0.10);
-  --ty-quote-text:    #AEACA6;
-  --ty-code-inline-bg:     rgba(255, 255, 255, 0.08);
-  --ty-code-inline-border: rgba(255, 255, 255, 0.10);
-  --ty-code-inline-text:   #FF7B72;
+  --ty-link:          #82AAFF;
+  --ty-link-hover:    #A9C5FF;
+  --ty-quote-bar:     #6F8BFF;
+  --ty-quote-bg:      rgba(85, 85, 255, 0.10);
+  --ty-quote-text:    #CFCDC6;
+  --ty-code-inline-bg:     rgba(255, 85, 85, 0.10);
+  --ty-code-inline-border: rgba(255, 85, 85, 0.24);
+  --ty-code-inline-text:   #FF7A7A;
   --ty-code-bg:       #2A2926;
-  --ty-th-bg:         rgba(255, 255, 255, 0.05);
-  --ty-th-text:       #E6E4DE;
+  --ty-th-bg:         rgba(255, 255, 255, 0.06);
+  --ty-th-text:       #F7F6F2;
   --ty-td-bg:         transparent;
   --ty-stripe-bg:     rgba(255, 255, 255, 0.03);
-  --ty-mark-bg:       rgba(210, 153, 34, 0.35);
+  --ty-mark-bg:       rgba(255, 255, 85, 0.24);
   --ty-hr:            linear-gradient(to right, transparent, rgba(255, 255, 255, 0.24), transparent);
 }
 @media (max-width: 640px) { :root { --ty-size: 15px; } }
@@ -449,7 +457,7 @@
   font-weight: 700;
   line-height: 1.28;
   letter-spacing: 0;
-  color: var(--ty-text);
+  color: var(--ty-heading);
 }
 @media (max-width: 640px) { .article-title { font-size: calc(var(--ty-size) * 1.9); } }
 
@@ -475,7 +483,7 @@
   font-weight: 700;
   line-height: 1.28;
   letter-spacing: 0;
-  color: var(--ty-text);
+  color: var(--ty-heading);
   margin: 2.1em 0 0.72em;
 }
 .prose h1 { font-size: 2.28em; padding-bottom: 0.42em; border-bottom: 1px solid var(--ty-border-strong); }
@@ -490,9 +498,9 @@
 /* Links & inline */
 .prose a { color: var(--ty-link); text-decoration: none; text-underline-offset: 0.18em; }
 .prose a:hover { color: var(--ty-link-hover); text-decoration: underline; }
-.prose strong { font-weight: 650; color: var(--ty-text); }
+.prose strong { font-weight: 650; color: var(--ty-strong); }
 .prose em { color: var(--ty-text); }
-.prose mark { padding: 0.05em 0.18em; border-radius: 3px; background: var(--ty-mark-bg); color: inherit; }
+.prose mark { padding: 0.05em 0.18em; border-radius: 3px; background: var(--ty-mark-bg); color: var(--ty-strong); }
 .prose del { color: var(--ty-muted); }
 
 /* Lists */
