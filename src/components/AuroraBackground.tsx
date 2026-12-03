@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 // palette; dark theme uses the same hues glowing on night blue. Rendered at
 // half resolution (the field is soft anyway) and capped at 30fps. Pauses in
 // background tabs, draws one still frame under prefers-reduced-motion, and
-// leaves the CSS gradient on .about-page visible if WebGL is unavailable.
+// leaves the CSS gradient on html.term-view visible if WebGL is unavailable.
 
 const VERT = `
 attribute vec2 a;

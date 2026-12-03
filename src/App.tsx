@@ -1,5 +1,5 @@
 import { BlogHeader } from './components/BlogHeader';
-import { YearGroupedList } from './components/YearGroupedList';
+import { Writing } from './components/Writing';
 import { Footer } from './components/Footer';
 import { AdminGate } from './components/AdminGate';
 import { useState, useEffect, lazy, Suspense } from 'react';
@@ -102,9 +102,7 @@ export default function App() {
       )}
 
       {currentView === 'home' ? (
-        <main className="editorial home fade-in">
-          {blogPosts.length ? <YearGroupedList posts={blogPosts} onClick={goArticle} onTagClick={goTag} /> : <p className="meta">No articles yet.</p>}
-        </main>
+        <Writing posts={blogPosts} loading={loadingPosts} onArticle={goArticle} onTag={goTag} />
       ) : currentView === 'about' ? (
         <Suspense fallback={<LoadingSpinner />}>
           <About />

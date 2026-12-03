@@ -9,8 +9,8 @@ interface BlogHeaderProps {
 }
 
 const NAV_ITEMS: { key: View; label: string }[] = [
-  { key: 'home',  label: 'Writing' },
-  { key: 'about', label: 'About' },
+  { key: 'home',  label: 'writing' },
+  { key: 'about', label: 'about' },
 ];
 
 function effectiveNav(view: View): View {
