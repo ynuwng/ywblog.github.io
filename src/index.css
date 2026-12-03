@@ -826,10 +826,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   color: var(--text-secondary);
 }
 
-.prose img { max-width: 100%; height: auto; border-radius: 4px; margin: var(--text-article-img-gap) auto; display: block; }
+.prose img { width: 100%; max-width: 100%; height: auto; border-radius: 4px; margin: var(--text-article-img-gap) 0; display: block; }
 /* Markdown images are figure-wrapped (Article.tsx); the 28px gap lives on the
    figure's margin below — inside the card the image sits flush with the padding. */
-.prose figure img { margin: 0 auto; width: 100%; }
+.prose figure img { margin: 0; width: 100%; max-width: 100%; height: auto; }
 
 /* Equation tag styling — KaTeX manual \tag{} */
 .prose .katex-display { margin: 1.4em 0; }
@@ -866,8 +866,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   background: var(--bg-subtle);
   border-radius: 6px;
   padding: 20px 20px 16px;
-  max-width: 85%;
-  margin: var(--text-article-img-gap) auto;   /* 28px, centered */
+  max-width: 100%;
+  margin: var(--text-article-img-gap) 0;     /* 28px, full column width */
   border: 0.5px solid var(--border-faint);
 }
 .prose figcaption {
@@ -1135,7 +1135,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .prose h2             { margin: 1.9rem 0 0.5rem; }
   .prose h3             { margin: 1.5rem 0 0.4rem; }
   .prose blockquote     { font-size: 16px; padding-left: 0.9em; margin: 1.3em 0; }
-  .prose figure         { padding: 14px 14px 12px; margin: 1.5em auto; border-radius: 4px; }
+  .prose figure         { padding: 14px 14px 12px; margin: 1.5em 0; border-radius: 4px; }
   .prose figcaption     { font-size: 14px; margin-top: 10px; }
   .prose ul, .prose ol  { padding-left: 1.2em; }
 
@@ -1197,7 +1197,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   --ty-stripe-bg:     #f6f8fa;
   --ty-mark-bg:       #fff8c5;
   --ty-hr:            linear-gradient(to right, transparent, #afb8c1, transparent);
-  --ty-size:          16px;
+  --ty-size:          17px;
   --ty-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --ty-text-font: "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
                   "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
@@ -1228,7 +1228,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   --ty-mark-bg:       rgba(210, 153, 34, 0.35);
   --ty-hr:            linear-gradient(to right, transparent, rgba(255, 255, 255, 0.24), transparent);
 }
-@media (max-width: 640px) { :root { --ty-size: 15px; } }
+@media (max-width: 640px) { :root { --ty-size: 16px; } }
 
 /* Title — Typora h1 */
 .article-title,
@@ -1368,4 +1368,69 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 640px) {
   .prose .code-block-wrapper { margin: 1.2em -18px; border-radius: 0; border-left: 0; border-right: 0; }
   .prose blockquote { padding-left: 0.9em; }
+}
+
+/* =====================================================================
+   About — moving light-field background (AuroraBackground.tsx) behind a
+   frosted card. The gradient below is the still fallback shown before the
+   first WebGL frame and when WebGL is unavailable.
+   ===================================================================== */
+.about-page {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: calc(100svh - 73px - 57px);   /* viewport minus header and footer */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  background:
+    radial-gradient(40% 45% at 25% 60%, rgba(196, 140, 245, 0.85), transparent 70%),
+    radial-gradient(35% 40% at 70% 25%, rgba(168, 240, 236, 0.9), transparent 70%),
+    radial-gradient(30% 35% at 85% 80%, rgba(232, 200, 245, 0.9), transparent 70%),
+    linear-gradient(135deg, #5AAAF5, #6E8CF5 55%, #3EE0F5);
+}
+.dark .about-page {
+  background:
+    radial-gradient(40% 45% at 25% 60%, rgba(122, 61, 224, 0.8), transparent 70%),
+    radial-gradient(35% 40% at 70% 25%, rgba(10, 158, 214, 0.75), transparent 70%),
+    radial-gradient(30% 35% at 85% 80%, rgba(199, 46, 199, 0.6), transparent 70%),
+    linear-gradient(135deg, #0B1238, #12205A 55%, #0A0E2A);
+}
+.about-page + .site-footer { margin-top: 0; }
+
+.about-aurora {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.about-aurora.is-ready { opacity: 1; }
+
+.about-card {
+  width: 100%;
+  max-width: 680px;
+  padding: 40px 44px 36px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 20px 60px rgba(60, 80, 160, 0.18);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
+}
+.dark .about-card {
+  background: rgba(31, 30, 28, 0.66);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+.about-card .prose > p:last-child { margin-bottom: 0; }
+.about-card .hero-tagline { color: var(--text-secondary); }
+
+@media (max-width: 640px) {
+  .about-page { padding: 32px 14px; min-height: calc(100svh - 62px - 70px); }
+  .about-card { padding: 28px 22px 24px; border-radius: 12px; }
 }
