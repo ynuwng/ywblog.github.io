@@ -36,11 +36,6 @@ const RouteFallback = () => null;
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('theme', theme);
-  }, [theme]);
-
   const {
     currentView, selectedArticle, selectedTag,
     navigate, goArticle, goTag,
@@ -66,6 +61,16 @@ export default function App() {
   const goHome  = useCallback(() => navigate('home'), [navigate]);
   const goAbout = useCallback(() => navigate('about'), [navigate]);
 
+  // Only articles (and the dev-only admin) follow the reader's theme. The
+  // terminal pages (Writing, About, tags, 404) are always dark.
+  const themed = currentView === 'admin'
+    || (currentView === 'article' && (!!currentArticle || loadingPosts || loadingArticle));
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', !themed || theme === 'dark');
+    localStorage.setItem('theme', theme);
+  }, [theme, themed]);
+
   useEffect(() => {
     if (currentView !== 'article' || !currentArticle || selectedArticle === currentArticle.id) return;
     window.history.replaceState(null, '', articlePath(currentArticle) + window.location.search + window.location.hash);
@@ -80,7 +85,7 @@ export default function App() {
         onNavigate={navigate}
         currentView={currentView}
         theme={theme}
-        onToggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
+        onToggleTheme={themed ? () => setTheme(t => t === 'dark' ? 'light' : 'dark') : undefined}
       />
 
       {/* Admin access button — dev only */}

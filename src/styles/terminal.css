@@ -12,20 +12,13 @@
    page and body go transparent, and the header and footer float over it.
    The gradients on <html> are the still fallback, shown before the first
    WebGL frame and when WebGL is unavailable. */
+/* Terminal pages are always dark (App forces html.dark there). */
 html.term-view {
   background:
-    radial-gradient(40% 45% at 25% 60%, rgba(196, 140, 245, 0.85), transparent 70%),
-    radial-gradient(35% 40% at 70% 25%, rgba(168, 240, 236, 0.9), transparent 70%),
-    radial-gradient(30% 35% at 85% 80%, rgba(232, 200, 245, 0.9), transparent 70%),
-    linear-gradient(135deg, #5AAAF5, #6E8CF5 55%, #3EE0F5);
-  background-attachment: fixed;
-}
-html.dark.term-view {
-  background:
-    radial-gradient(40% 45% at 25% 60%, rgba(122, 61, 224, 0.8), transparent 70%),
-    radial-gradient(35% 40% at 70% 25%, rgba(10, 158, 214, 0.75), transparent 70%),
-    radial-gradient(30% 35% at 85% 80%, rgba(199, 46, 199, 0.6), transparent 70%),
-    linear-gradient(135deg, #0B1238, #12205A 55%, #0A0E2A);
+    radial-gradient(ellipse 30% 25% at 70% 70%, rgba(255, 224, 46, 0.35), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 25% 55%, rgba(13, 204, 255, 0.6), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 80% 30%, rgba(0, 77, 255, 0.55), transparent 70%),
+    linear-gradient(180deg, #01020A, #05106B 55%, #000208);
   background-attachment: fixed;
 }
 html.term-view body { background: transparent; }

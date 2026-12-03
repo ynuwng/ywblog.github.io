@@ -6,7 +6,8 @@ interface BlogHeaderProps {
   onNavigate: (view: View) => void;
   currentView: View;
   theme: 'light' | 'dark';
-  onToggleTheme: () => void;
+  /** Omitted on terminal pages, which are always dark. */
+  onToggleTheme?: () => void;
 }
 
 const NAV_ITEMS: { key: View; label: string }[] = [
@@ -42,6 +43,7 @@ export function BlogHeader({ onNavigate, currentView, theme, onToggleTheme }: Bl
               </button>
             ))}
           </nav>
+          {onToggleTheme && (
           <button
             onClick={onToggleTheme}
             className="icon-btn"
@@ -50,6 +52,7 @@ export function BlogHeader({ onNavigate, currentView, theme, onToggleTheme }: Bl
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
+          )}
         </div>
       </div>
     </header>

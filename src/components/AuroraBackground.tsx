@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
 
-// Soft holographic mesh gradient: large, very blurred blobs of cyan, aqua
-// mint, sky and periwinkle blue, lilac, blush and a touch of magenta that
-// drift and swirl into each other (domain-warped noise). Generated entirely
-// in a fragment shader, no image or video assets. Light theme uses the pastel
-// palette; dark theme uses the same hues glowing on night blue. Rendered at
-// half resolution (the field is soft anyway) and capped at 30fps. Pauses in
-// background tabs, draws one still frame under prefers-reduced-motion, and
-// leaves the CSS gradient on html.term-view visible if WebGL is unavailable.
+// Soft mesh gradient in a thermal palette on near-black: large, very blurred
+// blobs of deep and electric blue and cyan that drift and swirl into each
+// other (domain-warped noise), with yellow, orange and a red-orange core only
+// as small accents. The top edge stays dim so the header reads. Terminal
+// pages are always dark, so there is no light variant. Generated entirely in
+// a fragment shader, no image or video assets. Rendered at half resolution
+// (the field is soft anyway) and capped at 30fps. Pauses in background tabs,
+// draws one still frame under prefers-reduced-motion, and leaves the CSS
+// gradient on html.term-view visible if WebGL is unavailable.
 
 const VERT = `
 attribute vec2 a;
@@ -22,8 +23,6 @@ precision mediump float;
 #endif
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uDim;
-uniform float uLight;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -51,30 +50,35 @@ void main() {
   float c = fbm(w * 1.1 + vec2(3.1, 4.7) + vec2(t * 0.30, -t * 0.20));
   float d = fbm(w * 0.8 + vec2(6.6, 0.4) - t * 0.25);
 
-  // Palettes: pastel holographic (light) and the same hues glowing on night blue (dark).
-  vec3 sky    = mix(vec3(0.070, 0.200, 0.560), vec3(0.360, 0.690, 0.970), uLight);
-  vec3 cyan   = mix(vec3(0.040, 0.620, 0.840), vec3(0.200, 0.880, 0.980), uLight);
-  vec3 mint   = mix(vec3(0.100, 0.620, 0.640), vec3(0.680, 0.950, 0.930), uLight);
-  vec3 peri   = mix(vec3(0.180, 0.260, 0.780), vec3(0.430, 0.560, 0.970), uLight);
-  vec3 lilac  = mix(vec3(0.480, 0.240, 0.880), vec3(0.760, 0.520, 0.980), uLight);
-  vec3 blush  = mix(vec3(0.560, 0.340, 0.780), vec3(0.930, 0.810, 0.980), uLight);
-  vec3 magent = mix(vec3(0.780, 0.180, 0.780), vec3(0.900, 0.300, 0.930), uLight);
-  vec3 night  = vec3(0.035, 0.045, 0.130);
+  // Thermal palette on near-black: deep and electric blue with cyan carry
+  // the field; yellow, orange and a red-orange core appear only as small
+  // accents where the warm field peaks, each ringed in cyan.
+  vec3 deep   = vec3(0.020, 0.060, 0.420);
+  vec3 blue   = vec3(0.000, 0.300, 1.000);
+  vec3 cyan   = vec3(0.050, 0.800, 1.000);
+  vec3 indigo = vec3(0.040, 0.100, 0.620);
+  vec3 yellow = vec3(1.000, 0.880, 0.180);
+  vec3 orange = vec3(1.000, 0.540, 0.060);
+  vec3 red    = vec3(0.920, 0.220, 0.050);
+  vec3 night  = vec3(0.004, 0.006, 0.030);
 
-  vec3 col = sky;
-  col = mix(col, cyan,   smoothstep(0.30, 0.64, a));
-  col = mix(col, mint,   smoothstep(0.38, 0.70, c) * 0.95);
-  col = mix(col, peri,   smoothstep(0.42, 0.72, d) * 0.60);
-  col = mix(col, lilac,  smoothstep(0.36, 0.66, b) * 0.95);
-  col = mix(col, blush,  smoothstep(0.40, 0.72, b + c * 0.4 - 0.2) * 0.80);
-  col = mix(col, magent, smoothstep(0.58, 0.80, b) * smoothstep(0.40, 0.66, d) * 0.70);
+  vec3 col = deep;
+  col = mix(col, blue,   smoothstep(0.30, 0.64, a));
+  col = mix(col, cyan,   smoothstep(0.40, 0.70, c) * 0.95);
+  col = mix(col, cyan,   smoothstep(0.60, 0.74, b) * 0.80);   // cyan rim around the warm accents
+  col = mix(col, indigo, smoothstep(0.42, 0.72, d) * 0.60);
+  col = mix(col, yellow, smoothstep(0.75, 0.84, b) * 0.90);
+  col = mix(col, orange, smoothstep(0.81, 0.90, b) * 0.85);
+  col = mix(col, red,    smoothstep(0.87, 0.95, b) * 0.75);
 
-  // Dark theme: let the deepest parts sink into night blue so the colour reads as glow.
+  // Let the deepest parts sink to near-black so the colour reads as glow,
+  // and keep the top edge dim so the header text stays legible.
   float lum = dot(col, vec3(0.30, 0.59, 0.11));
-  col = mix(mix(night, col, smoothstep(0.08, 0.42, lum)), col, uLight);
+  col = mix(night, col, smoothstep(0.08, 0.42, lum));
+  col *= 0.85 * mix(1.0, 0.6, smoothstep(0.72, 1.0, uv.y));
 
   col += (hash(gl_FragCoord.xy + fract(uTime * 7.3) * 61.0) - 0.5) * 0.018;
-  gl_FragColor = vec4(col * uDim, 1.0);
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
@@ -114,8 +118,6 @@ export function AuroraBackground() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const uRes = gl.getUniformLocation(prog, 'uRes');
     const uTime = gl.getUniformLocation(prog, 'uTime');
-    const uDim = gl.getUniformLocation(prog, 'uDim');
-    const uLight = gl.getUniformLocation(prog, 'uLight');
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
@@ -127,9 +129,6 @@ export function AuroraBackground() {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, (now - start) / 1000);
-      const dark = document.documentElement.classList.contains('dark');
-      gl.uniform1f(uDim, dark ? 0.85 : 1.0);
-      gl.uniform1f(uLight, dark ? 0.0 : 1.0);   // light theme: ribbons on pale silk
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -158,8 +157,6 @@ export function AuroraBackground() {
 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
-    const themeObs = new MutationObserver(() => draw(performance.now()));
-    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('visibilitychange', play);
     reduce.addEventListener('change', play);
     resize();
@@ -169,7 +166,6 @@ export function AuroraBackground() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      themeObs.disconnect();
       document.removeEventListener('visibilitychange', play);
       reduce.removeEventListener('change', play);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
