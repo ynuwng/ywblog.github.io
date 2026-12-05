@@ -99,7 +99,7 @@ html.dark.term-view .site-footer { border-color: rgba(255, 255, 255, 0.10); }
   border-radius: 12px;
   overflow: hidden;
   font-family: var(--font-term);
-  background: rgba(8, 13, 10, 0.86);
+  background: rgba(8, 13, 10, 0.90);
   border: 1px solid rgba(74, 246, 38, 0.16);
   box-shadow: 0 24px 70px rgba(10, 10, 40, 0.35), 0 0 48px rgba(74, 246, 38, 0.08);
   -webkit-backdrop-filter: blur(18px) saturate(1.1);
@@ -112,7 +112,7 @@ html.dark.term-view .site-footer { border-color: rgba(255, 255, 255, 0.10); }
   align-items: center;
   height: 38px;
   padding: 0 14px;
-  background: rgba(32, 36, 34, 0.94);
+  background: rgb(32, 36, 34);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .term-dots { display: inline-flex; gap: 8px; position: relative; z-index: 1; }
