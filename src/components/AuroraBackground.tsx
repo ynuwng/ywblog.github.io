@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react';
 // other (domain-warped noise), with yellow, orange and a red-orange core only
 // as small accents. The top edge stays dim so the header reads. Terminal
 // pages are always dark, so there is no light variant. Generated entirely in
-// a fragment shader, no image or video assets. Rendered into a small buffer
-// (the field is soft anyway) and capped at 30fps. Pauses in background tabs,
+// a fragment shader, no image or video assets. Rendered into a buffer that
+// starts small and grows while the GPU keeps up, capped at 30fps. Pauses in background tabs,
 // draws one still frame under prefers-reduced-motion, and leaves the CSS
 // gradient on html.term-view visible if WebGL is unavailable.
 
@@ -129,10 +129,19 @@ export function AuroraBackground() {
     const uTime = gl.getUniformLocation(prog, 'uTime');
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    // The field is a few huge soft blobs, so a small buffer upscaled by the
-    // browser looks the same as a full-size one: cap the longer side at
-    // MAX_SIDE pixels whatever the window or pixel ratio.
-    const MAX_SIDE = 480;
+    // Adaptive buffer size. Every device starts small (the blobs upscale
+    // well, but the grain does not, which shows on high-density screens),
+    // then steps up a tier after each second that keeps to 30fps, up to the
+    // screen's own pixels or 1920. A second with many late frames steps back
+    // down one tier and stops there. A still frame (software rendering)
+    // stays on the smallest tier; a reduced-motion frame, drawn once on a
+    // real GPU, takes the largest.
+    const TIERS = [480, 720, 1080, 1440, 1920];
+    let tier = 0;
+    let locked = false;
+    let windowStart = 0, frames = 0, late = 0;
+    const deviceSide = () =>
+      Math.max(canvas.clientWidth, canvas.clientHeight, 1) * (window.devicePixelRatio || 1);
     const start = performance.now() - 40_000; // start mid-drift, not at the symmetric t=0 pose
     let raf = 0;
     let last = 0;
@@ -146,7 +155,8 @@ export function AuroraBackground() {
 
     const resize = () => {
       const cw = canvas.clientWidth, ch = canvas.clientHeight;
-      const scale = Math.min(1, MAX_SIDE / Math.max(cw, ch, 1));
+      const side = still ? TIERS[0] : reduce.matches ? TIERS[TIERS.length - 1] : TIERS[tier];
+      const scale = Math.min(side, deviceSide()) / Math.max(cw, ch, 1);
       const w = Math.max(1, Math.round(cw * scale));
       const h = Math.max(1, Math.round(ch * scale));
       if (canvas.width !== w || canvas.height !== h) {
@@ -156,17 +166,34 @@ export function AuroraBackground() {
       draw(performance.now());
     };
 
+    const adapt = (now: number, gap: number) => {
+      if (!windowStart) { windowStart = now; frames = late = 0; return; } // first frame: gap means nothing
+      frames++;
+      if (gap > 50) late++;
+      if (now - windowStart < 1000) return;
+      windowStart = 0;
+      if (late > frames / 5) {
+        if (tier > 0) { tier--; locked = true; resize(); }
+      } else if (late <= 1 && TIERS[tier] < deviceSide() && tier < TIERS.length - 1) {
+        tier++;
+        resize();
+      }
+    };
+
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      if (now - last < 33) return; // ~30fps
+      const gap = now - last;
+      if (gap < 30) return; // ~30fps (30, not 33, so a 30Hz display isn't halved by jitter)
       last = now;
       draw(now);
+      if (!locked) adapt(now, gap);
     };
 
     const play = () => {
       cancelAnimationFrame(raf);
+      windowStart = 0; // don't count the time spent paused
       if (!still && !reduce.matches && !document.hidden) raf = requestAnimationFrame(loop);
-      else draw(performance.now());
+      else resize();
     };
 
     const ro = new ResizeObserver(resize);
