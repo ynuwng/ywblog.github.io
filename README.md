@@ -8,14 +8,14 @@
 
 Personal notes on AI, quantitative research, and signal processing.
 
-[![Blog](https://img.shields.io/badge/blog-ynuwng.com-4AF626?style=flat-square)](https://ynuwng.com/)
-[![RSS](https://img.shields.io/badge/RSS-feed-FFA500?style=flat-square&logo=rss&logoColor=white)](https://ynuwng.com/rss.xml)
-[![Deploy](https://img.shields.io/github/actions/workflow/status/ynuwng/ywblog.github.io/deploy.yml?branch=main&style=flat-square&label=deploy)](https://github.com/ynuwng/ywblog.github.io/actions/workflows/deploy.yml)
-[![License](https://img.shields.io/github/license/ynuwng/ywblog.github.io?style=flat-square)](LICENSE)
+[![Blog](https://img.shields.io/badge/%F0%9F%8F%A0%20Yuan%20Wang%E2%80%99s%20Blog-Read%20Now!-76B900)](https://ynuwng.com/)
 
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
+[![GitHub](https://img.shields.io/badge/GitHub-ynuwng-7289DA?logo=github&logoColor=white)](https://github.com/ynuwng)
+[![X](https://img.shields.io/badge/X-%40ynuwng-7289DA?logo=x&logoColor=white)](https://x.com/ynuwng)
+[![RSS](https://img.shields.io/badge/%F0%9F%93%A1%20RSS-Subscribe!-76B900)](https://ynuwng.com/rss.xml)
+
+[![License](https://img.shields.io/github/license/ynuwng/ywblog.github.io?label=License&color=E3C84D)](LICENSE)
+[![Deploy](https://img.shields.io/github/actions/workflow/status/ynuwng/ywblog.github.io/deploy.yml?branch=main&label=Deploy)](https://github.com/ynuwng/ywblog.github.io/actions/workflows/deploy.yml)
 
 </div>
 
