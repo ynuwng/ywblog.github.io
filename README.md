@@ -29,28 +29,37 @@ Personal notes on AI, quantitative research, and signal processing.
 
 ## Stack
 
+<div align="center">
+
 | Layer | Tools |
-|---|---|
+|:---|:---|
 | Frontend | React 18, TypeScript, Vite 6, react-markdown, KaTeX |
 | Backend | Supabase Edge Function (Deno + Hono) over a Postgres `posts` table |
 | Hosting | GitHub Pages, built and deployed by GitHub Actions |
 | Tests | Vitest + jsdom, Node test runner for backend security checks |
 
+</div>
+
 ## Project structure
 
-```
-src/
-  components/   Pages and UI (Terminal, Writing, Article, About, …)
-  hooks/        Routing (History API, no React Router) and data fetching
-  lib/          API client, typing timeline, sidenotes, slugs
-  styles/       base → chrome → article → terminal
-  data/         Fallback posts shown when the API is unavailable
-supabase/
-  functions/    Edge Function (the blog's REST API)
-  migrations/   Database migrations
-scripts/        RSS generation, dependency audit, security tests, bundle report
-posts/          Example Markdown articles with frontmatter
-public/         Favicon, self-hosted Nerd Font subset, figures
+```sh
+.
+├── src/
+│   ├── components/        # Pages and UI: Terminal, Writing, Article, About, …
+│   ├── hooks/             # Routing (History API, no React Router) and data fetching
+│   ├── lib/               # API client, typing timeline, sidenotes, slugs
+│   ├── styles/            # base → chrome → article → terminal
+│   └── data/              # Fallback posts shown when the API is unavailable
+├── supabase/
+│   ├── functions/         # Edge Function: the blog's REST API
+│   └── migrations/        # Database migrations
+├── scripts/               # RSS, dependency audit, security tests, bundle report
+├── security/              # Security audit and database hardening SQL
+├── posts/                 # Example Markdown articles with frontmatter
+├── public/                # Favicon, Nerd Font subset, figures
+├── .github/workflows/     # Build and deploy to GitHub Pages
+├── migration.sql          # Creates the posts table for a new database
+└── vite.config.ts         # Build, chunking, compression, RSS plugin
 ```
 
 ## Local development
@@ -58,17 +67,15 @@ public/         Favicon, self-hosted Nerd Font subset, figures
 Use Node.js 20, matching the deployment workflow.
 
 ```bash
-npm ci
-npm run dev            # http://localhost:3000
-```
+npm ci                   # install dependencies
+npm run dev              # dev server at http://localhost:3000
 
-| Command | Purpose |
-|---|---|
-| `npm run build` | Production build to `dist/` |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Unit tests |
-| `npm run test:security` | Security regression tests for the backend |
-| `npm run bundle:report` | Bundle size report |
+npm run build            # production build to dist/
+npm run typecheck        # tsc --noEmit
+npm test                 # unit tests (Vitest + jsdom)
+npm run test:security    # security regression tests for the backend
+npm run bundle:report    # bundle size report
+```
 
 `dist/` is not committed; GitHub Actions builds it on deploy. Only `dist/rss.xml` is tracked, as the feed fallback. No linter is configured.
 
@@ -98,10 +105,14 @@ Articles live in a Supabase Postgres `posts` table and are served by the Edge Fu
 
 Set these as **Supabase Edge Function secrets**, never as `VITE_` variables (see `.env.example`):
 
+<div align="center">
+
 | Secret | Purpose |
-|---|---|
+|:---|:---|
 | `BLOG_ADMIN_KEY` | Admin key for writes, randomly generated, at least 32 characters |
 | `BLOG_ADMIN_ORIGINS` | Comma-separated browser origins allowed to write; defaults to `http://localhost:3000,http://127.0.0.1:3000` |
+
+</div>
 
 The public anon key in `src/utils/supabase/info.tsx` is meant for the browser and is not an admin credential. That file is generated; don't edit it by hand.
 
