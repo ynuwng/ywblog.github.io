@@ -19,58 +19,104 @@ Personal notes on AI, quantitative research, and signal processing.
 
 </div>
 
+## Features
+
+- **Terminal pages.** Writing, tag pages, About and the 404 are terminal sessions that type themselves over a WebGL mesh-gradient background. The background adapts its resolution to the GPU, pauses in hidden tabs and falls back to a still frame or a CSS gradient.
+- **Typora-style articles.** Markdown with GFM tables, KaTeX math, syntax-highlighted code blocks, figures with captions, and footnotes rendered as margin notes. Math and highlighting load only for articles that use them.
+- **Light and dark themes.** Articles follow the reader's stored theme; terminal pages are always dark.
+- **RSS** generated at build time.
+- **Fast by default.** Lazy-loaded routes, split vendor chunks, and pre-compressed `.gz` / `.br` assets.
+
+## Stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, TypeScript, Vite 6, react-markdown, KaTeX |
+| Backend | Supabase Edge Function (Deno + Hono) over a Postgres `posts` table |
+| Hosting | GitHub Pages, built and deployed by GitHub Actions |
+| Tests | Vitest + jsdom, Node test runner for backend security checks |
+
+## Project structure
+
+```
+src/
+  components/   Pages and UI (Terminal, Writing, Article, About, …)
+  hooks/        Routing (History API, no React Router) and data fetching
+  lib/          API client, typing timeline, sidenotes, slugs
+  styles/       base → chrome → article → terminal
+  data/         Fallback posts shown when the API is unavailable
+supabase/
+  functions/    Edge Function (the blog's REST API)
+  migrations/   Database migrations
+scripts/        RSS generation, dependency audit, security tests, bundle report
+posts/          Example Markdown articles with frontmatter
+public/         Favicon, self-hosted Nerd Font subset, figures
+```
+
 ## Local development
 
 Use Node.js 20, matching the deployment workflow.
 
 ```bash
 npm ci
-npm run dev
+npm run dev            # http://localhost:3000
 ```
 
-The development server starts at `http://localhost:3000`. To generate the production site:
+| Command | Purpose |
+|---|---|
+| `npm run build` | Production build to `dist/` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit tests |
+| `npm run test:security` | Security regression tests for the backend |
+| `npm run bundle:report` | Bundle size report |
 
-```bash
-npm run build
-```
-
-Output goes to `dist/`, which is not committed; GitHub Actions builds it on deploy. Only `dist/rss.xml` is tracked, as the feed fallback. Run `npm run test:security` for focused security regression tests. No linter is configured.
+`dist/` is not committed; GitHub Actions builds it on deploy. Only `dist/rss.xml` is tracked, as the feed fallback. No linter is configured.
 
 ## Writing
 
-Open `/admin` during local development to create, edit, delete, or import articles. The admin panel is excluded from production builds. Saving changes requires the backend admin key, held only in memory until the page reloads.
+Open `/admin` during local development to create, edit, delete or import articles. The admin panel is excluded from production builds. Saving requires the backend admin key, held only in memory until the page reloads.
 
-Articles support Markdown, math, syntax-highlighted code, figures, and footnotes. Import `.md` files with the simple frontmatter format shown in `posts/`.
+Import `.md` files with the frontmatter format shown in `posts/`:
 
-Adding a file to `posts/` does not publish it automatically. Put local article images in `public/figures/` and reference them with `/figures/filename.svg`.
+```yaml
+---
+title: Article title
+date: 2026-06-07
+author: Yuan Wang
+category: Quant
+tags: options, vol, quant
+readTime: 14 min read
+excerpt: One-paragraph summary shown in the listing.
+---
+```
 
-## Maintenance
+Adding a file to `posts/` does not publish it. Put article images in `public/figures/` and reference them as `/figures/filename.svg`; the alt text becomes the caption.
 
-The frontend uses React, TypeScript, and Vite. Articles are stored in a Supabase Postgres `posts` table and served through an Edge Function. Failed list requests retain cached content or local fallback posts; a successful empty response clears the list.
+## Backend
 
-Useful places to start:
+Articles live in a Supabase Postgres `posts` table and are served by the Edge Function in `supabase/functions/`. Browsers can only read; every write goes through the function and needs an admin key.
 
-- `src/hooks/useRouter.ts` — browser navigation.
-- `src/components/Article.tsx` — Markdown rendering and article navigation.
-- `src/index.css` — typography, layout, and light/dark theme colors.
-- `src/lib/blogApi.ts` — article API requests.
-- `supabase/functions/make-server-860c354e/index.ts` — deployable backend entry point.
-- `scripts/rss.mjs` — feed generation and canonical site URL.
+Set these as **Supabase Edge Function secrets**, never as `VITE_` variables (see `.env.example`):
 
-Article links use permanent post IDs. Existing published title links have retained aliases in `src/lib/articleSlugs.ts`.
+| Secret | Purpose |
+|---|---|
+| `BLOG_ADMIN_KEY` | Admin key for writes, randomly generated, at least 32 characters |
+| `BLOG_ADMIN_ORIGINS` | Comma-separated browser origins allowed to write; defaults to `http://localhost:3000,http://127.0.0.1:3000` |
 
-Backend writes require the server secret `BLOG_ADMIN_KEY` (or the legacy `ADMIN_KEY`). Keep admin credentials out of frontend configuration. Do not hand-edit the generated `src/utils/supabase/info.tsx` file.
+The public anon key in `src/utils/supabase/info.tsx` is meant for the browser and is not an admin credential. That file is generated; don't edit it by hand.
 
-Use a randomly generated admin key of at least 32 characters. Set `BLOG_ADMIN_ORIGINS` as a comma-separated list of permitted browser origins; it defaults to `http://localhost:3000,http://127.0.0.1:3000`. Set both values as Supabase Edge Function secrets, never as `VITE_` variables. The public anon key is expected in the browser and is not an admin credential.
+For a new database, run `migration.sql`, which creates the table with row-level security and read-only browser access. Review `security/harden-database.sql` before applying it to an existing one.
 
-See [the security audit](security/AUDIT.md) for findings and deployment steps. Review `security/harden-database.sql` before applying it to an existing database: direct browser database writes are removed; writes continue through the authenticated Edge Function. Backend changes and SQL hardening are not deployed by the GitHub Pages workflow.
+Article links use permanent post IDs; earlier title-based URLs keep working through aliases in `src/lib/articleSlugs.ts`.
 
 ## Deployment
 
-GitHub Actions builds and deploys to GitHub Pages on pushes to `main`, manual runs, and an hourly schedule. Backend changes require a separate Supabase Edge Function deployment.
+GitHub Actions deploys to GitHub Pages on pushes to `main`, manual runs and an hourly schedule. Each run audits dependencies, runs the security tests, type-checks and runs the unit tests before building.
 
-Article changes are read from the API and may take time to appear because of caching. RSS is generated at build time, so feed updates follow the next successful deployment. If the article API is unavailable during a build, the previous `dist/rss.xml` is reused when available; otherwise the build omits the feed and logs a warning.
+The Edge Function and database changes are **not** deployed by this workflow; deploy them to Supabase separately.
+
+Articles are read from the API at runtime, so edits appear without a rebuild (subject to caching). The RSS feed is generated at build time and updates with the next deployment. If the API is unavailable during a build, the previous `dist/rss.xml` is reused.
 
 ## License
 
-Site code: [MIT](LICENSE). Articles are presented under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+Site code: [MIT](LICENSE). Articles: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).

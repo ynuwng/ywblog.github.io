@@ -1,13 +1,13 @@
 # 安全修复上线记录
 
-日期：2026-10-17。发布目标：GitHub `ynuwng/ywblog.github.io`、网站 `https://ynuwng.com/`、Supabase 项目 `qmocohsuzslotpuaazlk`。
+日期：2026-10-17。发布目标：GitHub `ynuwng/ywblog.github.io`、网站 `https://ynuwng.com/`、博客的 Supabase 项目。
 
 ## 已完成的后端与数据库操作
 
 - 应用数据库迁移 `20261017004208_harden_blog_database_permissions`。anon/authenticated 对文章表仅保留 SELECT，管理员表没有这些角色的表授权；保留服务端写权限，文章数仍为 6。
 - 轮换 `BLOG_ADMIN_KEY` 为随机生成的 64 字符密钥，设置管理浏览器来源为 localhost:3000 和 127.0.0.1:3000。原管理密钥已失效。
-- 密钥仅设置为 Supabase 服务端 secret，并在本机忽略文件 `.env.admin.local` 中留存一份，文件权限为 0600。没有写入前端、Git 提交或报告。建议保存到密码管理器。需要管理文章时启动本地开发站点，输入该文件中的 `BLOG_ADMIN_KEY` 值。
-- 部署 Edge Function `make-server-860c354e` 第 5 版，保留 `verify_jwt = true`。另发现保留旧代码的重复函数 `quick-handler`，已保留其路由与服务状态并同步升级至第 5 版，源码复用主函数，未执行停用。
+- 密钥仅设置为 Supabase 服务端 secret，没有写入前端、Git 提交或报告，建议保存到密码管理器。需要管理文章时启动本地开发站点，输入 `BLOG_ADMIN_KEY` 的值。
+- 部署 Edge Function `make-server-860c354e` 第 5 版，保留 `verify_jwt = true`。另有一个保留旧代码的重复函数，已同步升级至第 5 版，源码复用主函数。
 - 线上探测通过：公开文章列表 200；无密钥/错误密钥创建请求 401；新密钥通过鉴权后，空文章请求按预期返回 400；匿名直接数据库更新与管理员表读取均返回 401。测试没有创建或修改文章。
 - 修复后的 Supabase security advisor 返回 0 条告警。
 

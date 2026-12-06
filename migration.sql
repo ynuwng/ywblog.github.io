@@ -1,5 +1,4 @@
--- Run this in the Supabase SQL editor:
--- https://supabase.com/dashboard/project/qmocohsuzslotpuaazlk/sql
+-- Run this in the Supabase SQL editor (Dashboard → SQL Editor).
 
 -- Step 1: create the posts table
 CREATE TABLE IF NOT EXISTS posts (

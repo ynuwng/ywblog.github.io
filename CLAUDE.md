@@ -31,7 +31,7 @@ Route components are **lazy-loaded** (`React.lazy`) so each page only loads its 
 
 ### Data layer
 
-Posts are fetched from a **Supabase Edge Function** (REST API) and cached in React state. On error or empty response, `src/data/fallbackPosts.ts` is used as the display source.
+Posts are fetched from a **Supabase Edge Function** (REST API) and cached in React state. Until the first response arrives, the list shows the last copy cached in `localStorage`, or `src/data/fallbackPosts.ts` if there is none. A failed request keeps what is shown; a successful empty list clears it.
 
 Two hooks handle data:
 - `useBlogPosts` — fetches the list (content stripped server-side for performance)
