@@ -1,5 +1,12 @@
 # Yuan Wang’s Blog
 
+[![License](https://img.shields.io/github/license/ynuwng/ywblog.github.io?style=flat-square)](LICENSE)
+[![Deploy](https://img.shields.io/github/actions/workflow/status/ynuwng/ywblog.github.io/deploy.yml?branch=main&style=flat-square&label=deploy)](https://github.com/ynuwng/ywblog.github.io/actions/workflows/deploy.yml)
+[![Blog](https://img.shields.io/badge/blog-ynuwng.com-4AF626?style=flat-square)](https://ynuwng.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
+
 Personal notes on AI, quantitative research, and signal processing.
 
 [Read the blog](https://ynuwng.com/) · [RSS](https://ynuwng.com/rss.xml)
